@@ -1,0 +1,19 @@
+{
+  "name": "globe-archer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "build-data": "node scripts/build-data.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/im-fell-english": "^6.0.0",
+    "@fontsource/im-fell-english-sc": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "geomagnetism": "^0.2.0",
+    "maplibre-gl": "^6.23.1",
+    "mapshaper": "^0.8.40",
+    "topojson-client": "^3.1.0"
+  }
+}

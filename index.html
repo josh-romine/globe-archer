@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Globe Archer</title>
+<meta name="description" content="Point your phone in any direction and find out what lies that way.">
+<meta name="theme-color" content="#dcc797">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='15' fill='%23ecdcb4' stroke='%233b2a1a' stroke-width='1.5'/%3E%3Cpath d='M0-13 4 0 0 13-4 0z' fill='%239c2f1c'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<main id="intro" class="intro">
+  <h1>Globe Archer</h1>
+  <p class="lead">Point your phone in any direction and find out what lies that way, however far.</p>
+  <div id="intro-start">
+    <h2>Where are you standing?</h2>
+    <button id="use-location" class="primary" disabled>Use my location</button>
+    <p class="or">or name a town or city</p>
+    <div class="search">
+      <label for="city-search" class="sr">Town or city</label>
+      <input id="city-search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Denver" disabled>
+      <ul id="city-results"></ul>
+    </div>
+    <p id="intro-status" class="status" role="status">Unrolling the map…</p>
+    <p class="fine">Your location stays on this phone. It is never sent anywhere.</p>
+  </div>
+</main>
+
+<main id="app" hidden>
+  <header class="dial-area">
+    <button id="change-start" class="from"><span class="from-label">From</span> <span id="start-name"></span></button>
+    <p class="heading"><span id="heading-deg">0°</span> <span id="heading-word">north</span></p>
+    <div id="dial" class="dial" role="slider" tabindex="0" aria-label="Heading" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></div>
+    <p id="confidence" class="confidence" role="status"></p>
+    <div id="manual-row" class="manual-row">
+      <button id="compass-on" class="primary">Turn on compass</button>
+      <label class="heading-field">Heading <input id="heading-input" type="number" inputmode="numeric" min="0" max="359" step="1"><span>°</span></label>
+    </div>
+  </header>
+
+  <section class="reach" aria-labelledby="reach-title">
+    <h2 id="reach-title">How far?</h2>
+    <div class="distance">
+      <input id="distance" type="text" inputmode="decimal" autocomplete="off" aria-label="Distance">
+      <div class="units" role="group" aria-label="Units">
+        <button data-unit="mi">miles</button><button data-unit="km">km</button>
+      </div>
+    </div>
+    <input id="distance-slider" type="range" min="0" max="1000" step="1" aria-label="Distance slider">
+    <div class="landing">
+      <p id="landing-name" class="landing-name"></p>
+      <p id="landing-detail"></p>
+    </div>
+    <div id="map" class="map" aria-label="Map of the line and where it lands"></div>
+    <p class="map-foot"><span id="landing-coords"></span> <a id="google" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
+  </section>
+
+  <section aria-labelledby="line-title">
+    <h2 id="line-title">On this line</h2>
+    <ol id="places" class="places"></ol>
+    <p id="places-more" class="fine"></p>
+  </section>
+
+  <section>
+    <details>
+      <summary>Adjust the compass</summary>
+      <div class="setting">
+        <p>If north looks wrong, face something whose direction you know and nudge until the heading is right.</p>
+        <div class="nudge" role="group" aria-label="Compass correction">
+          <button data-nudge="-5">−5°</button><button data-nudge="-1">−1°</button>
+          <output id="offset">0°</output>
+          <button data-nudge="1">+1°</button><button data-nudge="5">+5°</button>
+        </div>
+        <button id="offset-reset" class="link">Remove correction</button>
+      </div>
+      <div class="setting">
+        <label for="cone">Width of the cone: <output id="cone-value"></output></label>
+        <input id="cone" type="range" min="2" max="20" step="1">
+      </div>
+    </details>
+    <p class="fine credits">Cities from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified). Borders and seas from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Map drawn with <a href="https://maplibre.org/">MapLibre</a>. Borders are approximate.</p>
+  </section>
+
+  <div id="hold-bar" class="hold-bar" hidden><button id="hold" class="primary" aria-pressed="false">Lock compass</button></div>
+</main>
+<noscript><p style="padding:2rem">This app needs JavaScript.</p></noscript>
+</body>
+</html>
