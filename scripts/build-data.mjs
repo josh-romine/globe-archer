@@ -70,10 +70,10 @@ console.log(rows.length, 'cities,', capitalIds.size, 'capitals');
 // ---- Landmarks (hand-picked list in scripts/landmarks.txt) ------------------------------
 const landmarks = readFileSync(root + 'scripts/landmarks.txt', 'utf8').split('\n')
   .filter((l) => l && !l.startsWith('#')).map((l) => {
-    const [name, lat, lon, cc, fame] = l.split('|');
-    return [name, +lat, +lon, cc, +fame];
+    const [name, lat, lon, cc, fame, state] = l.split('|');
+    return [name, +lat, +lon, cc, +fame, ...(state ? [state] : [])];
   });
-writeFileSync(root + 'data/landmarks.json', JSON.stringify({ columns: ['name', 'lat', 'lon', 'country', 'fame'], rows: landmarks }));
+writeFileSync(root + 'data/landmarks.json', JSON.stringify({ columns: ['name', 'lat', 'lon', 'country', 'fame', 'state'], rows: landmarks }));
 console.log(landmarks.length, 'landmarks');
 
 // ---- Shapes -------------------------------------------------------------------------

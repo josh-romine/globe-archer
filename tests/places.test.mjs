@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CIRCUMFERENCE, KM_PER_MILE, destination } from '../js/geo.js';
-import { buildGazetteer, buildPlaces, nearestCity, placesOnLine } from '../js/places.js';
+import { buildGazetteer, buildPlaces, landmarkLabel, nearestCity, placesOnLine } from '../js/places.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url)));
 const places = buildPlaces(load('cities.json'), load('landmarks.json'));
@@ -46,6 +46,15 @@ test('spots are named by state, country, lake or sea', () => {
   assert.equal(at(-85, 10).country, 'Antarctica');
   assert.match(at(89.9, 0).title, /Arctic Ocean/);
   assert.match(at(0, -180).title, /Pacific/); assert.match(at(0, 180).title, /Pacific/);
+});
+test('landmarks say which state or sea they are in', () => {
+  const label = (n) => landmarkLabel(gaz, places.landmarks.find((l) => l.name === n));
+  assert.equal(label('Grand Canyon'), 'Landmark in Arizona, United States');
+  assert.equal(label('Gateway Arch'), 'Landmark in Missouri, United States');
+  for (const l of places.landmarks.filter((x) => x.cc === 'US')) assert.match(landmarkLabel(gaz, l), /, United States$/, l.name);
+  assert.equal(label('Niagara Falls'), 'Landmark in Ontario, Canada');
+  assert.match(label('Titanic wreck'), /^Landmark in the .*Atlantic Ocean$/);
+  assert.equal(label('South Pole'), 'Landmark in Antarctica');
 });
 test('small islands are not lost at sea', () => {
   assert.equal(gaz.locate({ lat: -15.96, lon: -5.71 }).country, 'Saint Helena');

@@ -13,8 +13,8 @@ export function buildPlaces(cityData, landmarkData) {
       // prominent on world maps (0 to 5), adds to that.
       fame: Math.log10(Math.max(pop, 1000)) + (capital ? 0.5 : 0) + 0.3 * prominence };
   });
-  const landmarks = landmarkData.rows.map(([name, lat, lon, cc, tier]) => (
-    { kind: 'landmark', name, lat, lon, cc: cc === '-' ? '' : cc, fame: 4.6 + tier * 0.7 }));
+  const landmarks = landmarkData.rows.map(([name, lat, lon, cc, tier, state]) => (
+    { kind: 'landmark', state, name, lat, lon, cc: cc === '-' ? '' : cc, fame: 4.6 + tier * 0.7 }));
   return { cities, landmarks };
 }
 
@@ -124,3 +124,17 @@ export function buildGazetteer(land, seas, lakes) {
 }
 /** "the Pacific Ocean" but "Colorado". */
 export const withArticle = (t) => (NEEDS_THE.test(t.split(', ')[0]) && !/^the /i.test(t) ? `the ${t}` : t);
+
+export const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+export const countryName = (cc) => { try { return cc ? regionNames.of(cc) : ''; } catch { return ''; } };
+
+/** "Landmark in Arizona, United States", or "Landmark in the Coral Sea" for one in the water. */
+export function landmarkLabel(gazetteer, landmark) {
+  const spot = gazetteer.locate(landmark);
+  if (!landmark.cc) return `Landmark in ${withArticle(landmark.state ?? spot.title)}`;
+  const country = countryName(landmark.cc);
+  // Trust the map's state only when it agrees about the country (tiny islands can be missed).
+  const mapped = spot.cc === landmark.cc && spot.state !== country ? spot.state : '';
+  const state = landmark.state === '-' ? '' : landmark.state ?? mapped;
+  return `Landmark in ${state ? `${state}, ${country}` : withArticle(country)}`;
+}

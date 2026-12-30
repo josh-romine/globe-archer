@@ -1,5 +1,5 @@
 import { CIRCUMFERENCE, KM_PER_MILE, R, angleDiff, destination, mod } from './geo.js';
-import { buildGazetteer, buildPlaces, compassWord, nearestCity, placesOnLine, withArticle } from './places.js';
+import { buildGazetteer, buildPlaces, compassWord, countryName, landmarkLabel, nearestCity, placesOnLine, withArticle } from './places.js';
 import { Compass } from './sensors.js';
 import { Dial } from './dial.js';
 import { declination } from '../vendor/wmm.js';
@@ -28,8 +28,6 @@ const fmt = (km) => {
   const v = km / perUnit();
   return `${v < 10 ? Math.round(v * 10) / 10 : whole(v)} ${settings.unit}`;
 };
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-const countryName = (cc) => { try { return cc ? regionNames.of(cc) : ''; } catch { return ''; } };
 const cityLabel = (c) => [c.name, c.state && c.state !== c.name ? c.state : '', countryName(c.cc)].filter(Boolean).join(', ');
 const people = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.0', '')} million people` : `${whole(Math.round(n / 1000) * 1000)} people`);
 
@@ -280,7 +278,7 @@ function drawPlaces() {
     name.className = 'name'; name.textContent = p.name;
     far.className = 'far'; far.textContent = fmt(along);
     small.textContent = p.kind === 'city' ? `${[p.state !== p.name && p.state, countryName(p.cc)].filter(Boolean).join(', ')}. ${people(p.pop)}`
-      : ['Landmark', countryName(p.cc)].filter(Boolean).join(', ');
+      : (p.label ??= landmarkLabel(gazetteer, p));
     li.append(name, far, small);
     rows.push(li);
   }
