@@ -1,0 +1,244 @@
+# name | lat | lon | country code (or - for at sea / Antarctica) | fame 1-3 (3 = everyone knows it)
+Statue of Liberty|40.689|-74.045|US|3
+Niagara Falls|43.080|-79.074|CA|3
+Grand Canyon|36.060|-112.110|US|3
+Golden Gate Bridge|37.820|-122.478|US|3
+Yellowstone (Old Faithful)|44.460|-110.828|US|3
+Mount Rushmore|43.879|-103.459|US|3
+Yosemite Valley|37.740|-119.590|US|3
+Devils Tower|44.590|-104.715|US|2
+Monument Valley|36.980|-110.100|US|2
+Gateway Arch|38.625|-90.185|US|2
+Kennedy Space Center|28.585|-80.651|US|3
+Walt Disney World|28.385|-81.564|US|3
+Las Vegas Strip|36.115|-115.173|US|2
+Hollywood Sign|34.134|-118.322|US|3
+Space Needle|47.620|-122.349|US|2
+Mount Rainier|46.853|-121.760|US|2
+Mount St. Helens|46.200|-122.188|US|2
+Crater Lake|42.941|-122.109|US|2
+Death Valley|36.462|-116.867|US|2
+Hoover Dam|36.016|-114.737|US|2
+Zion Canyon|37.260|-112.950|US|2
+Delicate Arch|38.744|-109.499|US|1
+Pikes Peak|38.841|-105.042|US|2
+Mesa Verde|37.184|-108.489|US|1
+Carlsbad Caverns|32.175|-104.444|US|1
+The Alamo|29.426|-98.486|US|2
+Roswell|33.394|-104.523|US|1
+Mammoth Cave|37.187|-86.101|US|1
+Mount Washington|44.271|-71.303|US|1
+Denali|63.069|-151.007|US|3
+Mauna Kea|19.821|-155.468|US|2
+Kilauea Volcano|19.421|-155.287|US|2
+Pearl Harbor|21.365|-157.950|US|2
+Area 51|37.235|-115.811|US|2
+Banff|51.178|-115.571|CA|2
+CN Tower|43.643|-79.387|CA|2
+Old Quebec|46.813|-71.206|CA|1
+L'Anse aux Meadows|51.596|-55.533|CA|1
+Mount Logan|60.567|-140.405|CA|1
+Bay of Fundy|45.300|-65.000|-|1
+Magnetic North Pole (2025)|85.800|139.300|-|2
+North Pole|89.990|0.000|-|3
+Chichen Itza|20.683|-88.569|MX|3
+Teotihuacan|19.692|-98.844|MX|2
+Popocatepetl|19.023|-98.628|MX|1
+Palenque|17.484|-92.046|MX|1
+Tikal|17.222|-89.624|GT|2
+Great Blue Hole|17.316|-87.535|-|2
+Panama Canal (Gatun Locks)|9.275|-79.920|PA|3
+Arenal Volcano|10.463|-84.703|CR|1
+Bermuda Triangle|25.000|-71.000|-|3
+Titanic wreck|41.726|-49.948|-|3
+Pitons of Saint Lucia|13.810|-61.066|LC|1
+Citadelle Laferriere|19.574|-72.244|HT|1
+Machu Picchu|-13.163|-72.545|PE|3
+Nazca Lines|-14.739|-75.130|PE|2
+Lake Titicaca|-15.840|-69.330|-|2
+Salar de Uyuni|-20.134|-67.489|BO|2
+Christ the Redeemer|-22.952|-43.211|BR|3
+Iguazu Falls|-25.695|-54.437|AR|3
+Mouth of the Amazon|0.000|-49.500|BR|2
+Amazon Theatre, Manaus|-3.130|-60.023|BR|1
+Lencois Maranhenses|-2.530|-43.110|BR|1
+Angel Falls|5.970|-62.536|VE|2
+Mount Roraima|5.143|-60.763|VE|1
+Galapagos Islands|-0.750|-91.100|EC|3
+Chimborazo|-1.469|-78.817|EC|1
+Easter Island|-27.113|-109.350|CL|3
+Atacama Desert (ALMA)|-23.029|-67.755|CL|2
+Torres del Paine|-50.942|-73.000|CL|2
+Aconcagua|-32.653|-70.011|AR|2
+Perito Moreno Glacier|-50.496|-73.138|AR|1
+Cape Horn|-55.980|-67.270|CL|2
+Point Nemo|-48.877|-123.393|-|2
+Kaieteur Falls|5.175|-59.480|GY|1
+Eiffel Tower|48.858|2.294|FR|3
+Mont-Saint-Michel|48.636|-1.511|FR|2
+Mont Blanc|45.833|6.865|FR|2
+Lascaux Cave|45.054|1.168|FR|1
+Omaha Beach|49.369|-0.880|FR|1
+Big Ben|51.501|-0.125|GB|3
+Stonehenge|51.179|-1.826|GB|3
+Loch Ness|57.300|-4.450|GB|2
+Edinburgh Castle|55.949|-3.200|GB|2
+Hadrian's Wall|55.010|-2.330|GB|1
+Giant's Causeway|55.236|-6.500|GB|1
+Greenwich Observatory|51.477|0.000|GB|2
+Cliffs of Moher|52.970|-9.420|IE|2
+Colosseum|41.890|12.492|IT|3
+Leaning Tower of Pisa|43.723|10.397|IT|3
+Pompeii|40.751|14.490|IT|3
+Venice Grand Canal|45.434|12.336|IT|2
+Mount Etna|37.751|14.993|IT|2
+St. Peter's Basilica|41.902|12.453|VA|2
+Matterhorn|45.976|7.658|CH|2
+CERN|46.233|6.055|CH|2
+Neuschwanstein Castle|47.558|10.750|DE|2
+Brandenburg Gate|52.516|13.378|DE|2
+Cologne Cathedral|50.941|6.958|DE|1
+Atomium|50.895|4.341|BE|1
+Anne Frank House|52.375|4.884|NL|1
+Sagrada Familia|41.404|2.174|ES|3
+Alhambra|37.176|-3.588|ES|2
+Rock of Gibraltar|36.143|-5.342|GI|2
+Mount Teide|28.272|-16.642|ES|1
+Cabo da Roca|38.781|-9.498|PT|1
+Acropolis of Athens|37.971|23.726|GR|3
+Mount Olympus|40.085|22.359|GR|2
+Santorini|36.393|25.461|GR|2
+Meteora|39.714|21.631|GR|1
+Dubrovnik Old Town|42.641|18.110|HR|1
+Prague Castle|50.090|14.400|CZ|2
+Schonbrunn Palace|48.185|16.312|AT|1
+Hungarian Parliament|47.507|19.046|HU|1
+Bran Castle|45.515|25.367|RO|2
+Auschwitz-Birkenau|50.034|19.179|PL|2
+Wieliczka Salt Mine|49.983|20.054|PL|1
+Little Mermaid|55.693|12.599|DK|1
+Nordkapp|71.169|25.784|NO|1
+Geirangerfjord|62.101|7.094|NO|1
+Svalbard Seed Vault|78.236|15.491|NO|2
+Icehotel, Jukkasjarvi|67.850|20.594|SE|1
+Santa Claus Village|66.544|25.847|FI|1
+Geysir|64.313|-20.300|IS|2
+Eyjafjallajokull|63.633|-19.633|IS|1
+Ilulissat Icefjord|69.200|-49.500|GL|1
+Summit Camp, Greenland|72.580|-38.460|GL|1
+Red Square|55.754|37.620|RU|3
+Hermitage Museum|59.940|30.314|RU|2
+Mount Elbrus|43.353|42.439|RU|1
+Lake Baikal|53.500|108.200|-|2
+Tunguska impact site|60.886|101.894|RU|1
+Klyuchevskaya Sopka|56.056|160.643|RU|1
+Oymyakon|63.464|142.774|RU|1
+Bering Strait|65.750|-168.980|-|2
+Chernobyl|51.389|30.099|UA|2
+Baikonur Cosmodrome|45.965|63.305|KZ|2
+Aral Sea|45.100|58.400|-|1
+Registan, Samarkand|39.655|66.976|UZ|1
+Darvaza Gas Crater|40.253|58.440|TM|1
+Hagia Sophia|41.009|28.980|TR|3
+Cappadocia|38.643|34.829|TR|2
+Mount Ararat|39.702|44.299|TR|2
+Troy|39.957|26.239|TR|1
+Great Pyramid of Giza|29.979|31.134|EG|3
+Abu Simbel|22.337|31.626|EG|2
+Valley of the Kings|25.740|32.601|EG|2
+Suez Canal|30.590|32.310|EG|2
+Mount Sinai|28.539|33.975|EG|1
+Petra|30.329|35.444|JO|3
+Dead Sea|31.500|35.480|-|2
+Western Wall|31.777|35.235|IL|2
+Baalbek|34.007|36.204|LB|1
+Babylon|32.542|44.421|IQ|2
+Persepolis|29.935|52.891|IR|2
+Kaaba, Mecca|21.423|39.826|SA|3
+Hegra (Madain Salih)|26.790|37.953|SA|1
+Burj Khalifa|25.197|55.274|AE|3
+Socotra|12.500|53.900|YE|1
+Casablanca Hassan II Mosque|33.608|-7.633|MA|1
+Jemaa el-Fnaa|31.626|-7.989|MA|1
+Richat Structure|21.124|-11.402|MR|1
+Timbuktu|16.773|-3.007|ML|2
+Great Mosque of Djenne|13.905|-4.555|ML|1
+Carthage|36.853|10.323|TN|1
+Leptis Magna|32.638|14.290|LY|1
+Emi Koussi|19.793|18.552|TD|1
+Null Island|0.000|0.000|-|2
+Cape Coast Castle|5.103|-1.241|GH|1
+Lalibela|12.032|39.041|ET|1
+Pyramids of Meroe|16.938|33.749|SD|1
+Mount Kilimanjaro|-3.076|37.353|TZ|3
+Serengeti|-2.333|34.833|TZ|3
+Ngorongoro Crater|-3.170|35.580|TZ|1
+Mount Kenya|-0.152|37.308|KE|1
+Victoria Falls|-17.925|25.857|ZM|3
+Virunga Mountains|-1.460|29.480|CD|1
+Okavango Delta|-19.300|22.900|BW|1
+Sossusvlei|-24.730|15.340|NA|1
+Great Zimbabwe|-20.271|30.933|ZW|1
+Table Mountain|-33.957|18.403|ZA|3
+Kruger National Park|-24.010|31.490|ZA|1
+Cape Agulhas|-34.825|20.010|ZA|1
+Avenue of the Baobabs|-20.251|44.418|MG|1
+St Helena (Longwood)|-15.950|-5.683|SH|1
+Tristan da Cunha|-37.110|-12.280|SH|1
+Taj Mahal|27.175|78.042|IN|3
+Golden Temple|31.620|74.876|IN|2
+Varanasi Ghats|25.307|83.010|IN|1
+Hampi|15.335|76.460|IN|1
+Mount Everest|27.980|86.922|NP|3
+K2|35.875|76.514|PK|2
+Mohenjo-daro|27.329|68.139|PK|1
+Bamiyan|34.832|67.827|AF|1
+Tiger's Nest|27.492|89.363|BT|1
+Sigiriya|7.957|80.760|LK|1
+Great Wall at Badaling|40.360|116.020|CN|3
+Forbidden City|39.916|116.397|CN|2
+Terracotta Army|34.384|109.278|CN|3
+Potala Palace|29.658|91.117|CN|2
+Zhangjiajie|29.330|110.450|CN|1
+Three Gorges Dam|30.823|111.003|CN|2
+Mogao Caves|40.037|94.804|CN|1
+Gobi Desert (Flaming Cliffs)|44.139|103.728|MN|2
+Karakorum|47.201|102.843|MN|1
+Mount Fuji|35.361|138.727|JP|3
+Fushimi Inari Shrine|34.967|135.773|JP|1
+Hiroshima Peace Memorial|34.395|132.454|JP|2
+Seoul N Tower|37.551|126.988|KR|1
+Paektu Mountain|41.980|128.080|KP|1
+Taipei 101|25.034|121.565|TW|1
+Angkor Wat|13.412|103.867|KH|3
+Ha Long Bay|20.900|107.050|-|2
+Bagan|21.172|94.860|MM|1
+Grand Palace, Bangkok|13.750|100.491|TH|1
+Petronas Towers|3.158|101.712|MY|2
+Marina Bay Sands|1.283|103.861|SG|1
+Borobudur|-7.608|110.204|ID|2
+Krakatoa|-6.102|105.423|ID|2
+Komodo Island|-8.560|119.480|ID|2
+Mount Tambora|-8.250|118.000|ID|1
+Mayon Volcano|13.257|123.685|PH|1
+Puncak Jaya|-4.079|137.158|ID|1
+Mariana Trench (Challenger Deep)|11.373|142.592|-|3
+Bikini Atoll|11.600|165.400|-|2
+Sydney Opera House|-33.857|151.215|AU|3
+Uluru|-25.344|131.037|AU|3
+Great Barrier Reef|-18.286|147.700|-|3
+Twelve Apostles|-38.660|143.100|AU|1
+Port Arthur, Tasmania|-43.150|147.850|AU|1
+Milford Sound|-44.640|167.900|NZ|2
+Hobbiton|-37.872|175.683|NZ|2
+Aoraki / Mount Cook|-43.595|170.142|NZ|1
+Bora Bora|-16.500|-151.740|PF|2
+Pitcairn Island|-25.070|-130.100|PN|1
+Point where the dateline meets the equator|0.000|180.000|-|1
+Kerguelen Islands|-49.350|69.500|TF|1
+South Georgia (Grytviken)|-54.281|-36.508|GS|1
+McMurdo Station|-77.846|166.676|AQ|2
+Mount Erebus|-77.530|167.153|AQ|1
+Mount Vinson|-78.526|-85.617|AQ|1
+Vostok Station|-78.464|106.837|AQ|1
+South Pole|-89.990|0.000|AQ|3
