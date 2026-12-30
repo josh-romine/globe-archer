@@ -23,7 +23,7 @@ Use **Safari on iPhone** or **Chrome on Android**, not a browser inside another 
 3. Lay the phone flat for a moment, then raise it and turn around. The heading should follow you.
 4. Compare with the phone's own compass app set to true north. If it is off, wave the phone in a figure of
    eight away from metal and magnetic cases, or use **Adjust the compass**.
-5. Tap **Hold this aim**, then change the distance and read the list.
+5. Tap **Lock compass** to freeze the heading, then change the distance and read the list.
 
 To check the numbers without a compass: choose Denver, enter heading 267 and 2,000 miles. San Francisco should be
 listed at about 950 miles, and the landing spot should be the North Pacific Ocean near 33° N, 140° W.

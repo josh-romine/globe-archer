@@ -16,11 +16,11 @@ function graticule() {
 }
 
 /** The path as a line whose longitudes never jump, so it crosses the date line cleanly. */
-function path(start, heading, km) {
-  const n = Math.max(2, Math.ceil(km / 100)), out = [];
-  let prev = start.lon;
+function path(start, heading, from, to) {
+  const n = Math.max(2, Math.ceil((to - from) / 100)), out = [];
+  let prev = destination(start, heading, from).lon;
   for (let i = 0; i <= n; i++) {
-    const p = destination(start, heading, (km * i) / n);
+    const p = destination(start, heading, from + ((to - from) * i) / n);
     prev += wrapLon(p.lon - prev);
     out.push([prev, p.lat]);
   }
@@ -71,7 +71,7 @@ export async function createMap(container, { land, seas, lakes, cities }) {
         lakes: geo(feature(lakes, lakes.objects.lakes)),
         grid: geo(graticule()),
         cities: geo(fc(known.map((c, i) => pointFeature(c, { name: c.name, order: i, fame: c.fame })))),
-        cone: geo(fc([])), path: geo(fc([])), ends: geo(fc([])),
+        cone: geo(fc([])), path: geo(fc([])), rest: geo(fc([])), stops: geo(fc([])), ends: geo(fc([])),
       },
       layers: [
         { id: 'sea', type: 'background', paint: { 'background-color': '#a9c0ae' } },
@@ -81,6 +81,8 @@ export async function createMap(container, { land, seas, lakes, cities }) {
         { id: 'states', type: 'line', source: 'states', minzoom: 2, paint: { 'line-color': INK, 'line-opacity': 0.35, 'line-width': 0.6, 'line-dasharray': [3, 3] } },
         { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': INK, 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.5, 5, 1.2] } },
         { id: 'cone', type: 'fill', source: 'cone', paint: { 'fill-color': RED, 'fill-opacity': 0.2, 'fill-antialias': false } },
+        // Beyond the chosen distance: the rest of the way round, dotted.
+        { id: 'rest', type: 'line', source: 'rest', layout: { 'line-cap': 'round' }, paint: { 'line-color': RED, 'line-opacity': 0.65, 'line-width': 2.2, 'line-dasharray': [0, 2.5] } },
         { id: 'path', type: 'line', source: 'path', layout: { 'line-cap': 'round' }, paint: { 'line-color': RED, 'line-width': 2.2 } },
         { id: 'city-dots', type: 'circle', source: 'cities', minzoom: 1.5,
           filter: ['>=', ['get', 'fame'], ['step', ['zoom'], 8, 2.5, 7.3, 4, 6.5, 5, 0]],
@@ -88,6 +90,9 @@ export async function createMap(container, { land, seas, lakes, cities }) {
         { id: 'city-names', type: 'symbol', source: 'cities', minzoom: 1.5,
           filter: ['>=', ['get', 'fame'], ['step', ['zoom'], 8, 2.5, 7.3, 4, 6.5, 5, 0]],
           layout: { ...label().layout, 'text-size': 14, 'text-offset': [0, 0.3], 'symbol-sort-key': ['get', 'order'] }, paint: label(INK).paint },
+        // The places in the list. Drawn after the other cities, so their names win the space.
+        { id: 'stops', type: 'circle', source: 'stops', paint: { 'circle-radius': 3.5, 'circle-color': '#f5ead0', 'circle-stroke-color': RED, 'circle-stroke-width': 1.5 } },
+        { id: 'stop-names', type: 'symbol', source: 'stops', layout: { ...label().layout, 'text-size': 15, 'text-offset': [0, 0.4], 'symbol-sort-key': ['get', 'order'] }, paint: label(INK).paint },
         { id: 'ends', type: 'circle', source: 'ends', paint: {
           'circle-radius': ['match', ['get', 'end'], 'landing', 7, 5], 'circle-color': ['match', ['get', 'end'], 'landing', RED, INK],
           'circle-stroke-color': '#f5ead0', 'circle-stroke-width': 2 } },
@@ -104,12 +109,14 @@ export async function createMap(container, { land, seas, lakes, cities }) {
 
   return {
     map,
-    show({ start, heading, km, coneDeg, landingName, startName }, { force = false } = {}) {
+    show({ start, heading, km, coneDeg, landingName, startName, stops }, { force = false } = {}) {
       const landing = destination(start, heading, km);
-      map.getSource('path').setData({ type: 'LineString', coordinates: path(start, heading, Math.max(km, 0.1)) });
+      map.getSource('path').setData({ type: 'LineString', coordinates: path(start, heading, 0, Math.max(km, 0.1)) });
+      map.getSource('rest').setData(km < CIRCUMFERENCE - 1 ? { type: 'LineString', coordinates: path(start, heading, km, CIRCUMFERENCE) } : fc([]));
+      map.getSource('stops').setData(fc(stops.map((p) => pointFeature(p, { name: p.name, order: -p.fame }))));
       map.getSource('cone').setData(cone(start, heading, Math.max(km, 1), coneDeg));
       map.getSource('ends').setData(fc([
-        pointFeature(start, { end: 'start', name: km > 300 ? startName : '' }), pointFeature(landing, { end: 'landing', name: landingName })]));
+        pointFeature(start, { end: 'start', name: km > 300 && km < CIRCUMFERENCE - 300 ? startName : '' }), pointFeature(landing, { end: 'landing', name: landingName })]));
       if (!force && Date.now() - touched < 8000) return; // leave the view alone while it is being explored
       // Short trips: frame the whole path. Longer ones: look straight at the landing spot.
       const whole = km < CIRCUMFERENCE * 0.3;

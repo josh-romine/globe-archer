@@ -235,7 +235,7 @@ function refresh(force = false) {
   $('confidence').classList.toggle('warn', warn);
   $('manual-row').hidden = state.mode !== 'hand';
   $('hold-bar').hidden = state.mode === 'hand';
-  $('hold').textContent = state.mode === 'held' ? 'Aim again' : 'Hold this aim';
+  $('hold').textContent = state.mode === 'held' ? 'Unlock compass' : 'Lock compass';
   $('hold').setAttribute('aria-pressed', String(state.mode === 'held'));
   if (document.activeElement !== $('heading-input')) $('heading-input').value = Math.round(state.heading) % 360;
 
@@ -247,7 +247,7 @@ function refresh(force = false) {
   drawMap(force);
 }
 
-let landing;
+let landing, stops = [];
 function drawLanding() {
   const point = destination(state.start, state.heading, state.km);
   const spot = gazetteer.locate(point), near = nearestCity(places.cities, point);
@@ -264,6 +264,7 @@ function drawLanding() {
 
 function drawPlaces() {
   const { places: list, total } = placesOnLine(places, state.start, state.heading, settings.cone);
+  stops = list.map((f) => f.place);
   const rows = [];
   let passedHalf = false;
   for (const { place: p, along } of list) {
@@ -307,7 +308,7 @@ async function startMap() {
   }
 }
 function drawMap(force) {
-  mapView?.show({ start: state.start, startName: state.startName, heading: state.heading, km: state.km, coneDeg: settings.cone, landingName: landing.name }, { force });
+  mapView?.show({ start: state.start, startName: state.startName, heading: state.heading, km: state.km, coneDeg: settings.cone, landingName: landing.name, stops }, { force });
 }
 
 showUnits(); showDistance(); showOffset(); showCone();
