@@ -2,6 +2,7 @@ import { CIRCUMFERENCE, KM_PER_MILE, R, angleDiff, destination, mod } from './ge
 import { buildGazetteer, buildPlaces, compassWord, countryName, landmarkLabel, nearestCity, placesOnLine, withArticle } from './places.js';
 import { Compass } from './sensors.js';
 import { Dial } from './dial.js';
+import { createGame } from './game.js';
 import { declination } from '../vendor/wmm.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,8 @@ const state = {
   heading: 0, magnetic: null, accuracy: null, needsFlat: false,
   km: 2000 * KM_PER_MILE,
 };
-let places, gazetteer, shapes, mapView, compass, recent = [];
+let places, gazetteer, shapes, mapView, compass, game, recent = [];
+let view = 'explore'; // or 'game'
 let notice = '';
 
 // ---- Units and wording -------------------------------------------------------------------
@@ -98,6 +100,7 @@ function begin(point, name) {
   // This is the right correction as long as the start is roughly where the phone really is.
   state.declination = declination(point.lat, point.lon);
   $('start-name').textContent = name;
+  game?.startChanged();
   $('intro').hidden = true;
   $('app').hidden = false;
   window.scrollTo(0, 0);
@@ -117,14 +120,18 @@ function setHeading(h) { state.heading = mod(h, 360); scheduleDraw(); }
 
 function onReading({ magnetic, accuracy, needsFlat }) {
   Object.assign(state, { magnetic, accuracy, needsFlat });
-  if (state.mode !== 'live' || magnetic === null) return;
+  if (magnetic === null) return;
+  const heading = mod(magnetic + state.declination + settings.offset, 360);
+  if (view === 'game') return game.onHeading(heading);
+  if (state.mode !== 'live') return;
   const now = performance.now();
-  setHeading(magnetic + state.declination + settings.offset);
+  setHeading(heading);
   recent.push({ t: now, h: state.heading });
   while (recent.length > 1 && now - recent[0].t > 400) recent.shift();
 }
 
-$('compass-on').addEventListener('click', async () => {
+/** Call straight from a tap. Resolves to a message for the player, or '' when the compass is running. */
+async function startCompass() {
   compass?.stop();
   compass = new Compass(onReading);
   $('compass-on').disabled = true;
@@ -138,7 +145,9 @@ $('compass-on').addEventListener('click', async () => {
     none: 'No compass found on this device. Turn the dial by hand.' }[result];
   if (result === 'ok') { state.mode = 'live'; recent = []; }
   refresh(true);
-});
+  return notice;
+}
+$('compass-on').addEventListener('click', startCompass);
 
 $('hold').addEventListener('click', () => {
   if (state.mode === 'live') {
@@ -225,7 +234,7 @@ function confidence() {
 }
 
 function refresh(force = false) {
-  if (!state.start || $('app').hidden) return;
+  if (!state.start || $('app').hidden || view !== 'explore') return;
   lastSlow = performance.now();
   drawDial();
   const [text, warn] = confidence();
@@ -288,6 +297,21 @@ function drawPlaces() {
 }
 
 // ---- Map ------------------------------------------------------------------------------------------------
+function setView(next) {
+  view = next;
+  for (const v of ['explore', 'game']) {
+    $(v).hidden = v !== next;
+    v === next ? $(`mode-${v}`).setAttribute('aria-current', 'page') : $(`mode-${v}`).removeAttribute('aria-current');
+  }
+  const slot = $(`${next}-map-slot`);
+  mapView ? mapView.use(next, slot) : slot.append($('map'));
+  window.scrollTo(0, 0);
+  if (next === 'game') (game ??= createGame({ state, settings, places, gazetteer, fmt, perUnit, startCompass, getMap: () => mapView })).open();
+  else { recent = []; refresh(true); }
+}
+$('mode-explore').addEventListener('click', () => view === 'explore' || setView('explore'));
+$('mode-game').addEventListener('click', () => view === 'game' || setView('game'));
+
 let mapStarted = false;
 async function startMap() {
   if (mapStarted) return;
@@ -299,7 +323,8 @@ async function startMap() {
     document.head.append(css);
     const { createMap } = await import('./map.js');
     mapView = await createMap($('map'), shapes);
-    drawMap(true);
+    if (view === 'game') mapView.use('game', $('game-map-slot'));
+    else drawMap(true);
   } catch (err) {
     console.error(err);
     $('map').textContent = 'The map could not be drawn on this device. Everything else still works.';

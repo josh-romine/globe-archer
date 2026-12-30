@@ -31,6 +31,12 @@
 </main>
 
 <main id="app" hidden>
+  <nav class="modes" aria-label="Mode">
+    <button id="mode-explore" aria-current="page">Explore</button>
+    <button id="mode-game">Arrow game</button>
+  </nav>
+
+  <div id="explore">
   <header class="dial-area">
     <button id="change-start" class="from"><span class="from-label">From</span> <span id="start-name"></span></button>
     <p class="heading"><span id="heading-deg">0°</span> <span id="heading-word">north</span></p>
@@ -55,7 +61,7 @@
       <p id="landing-name" class="landing-name"></p>
       <p id="landing-detail"></p>
     </div>
-    <div id="map" class="map" aria-label="Map of the line and where it lands"></div>
+    <div id="explore-map-slot"><div id="map" class="map" aria-label="Globe"></div></div>
     <p class="map-foot"><span id="landing-coords"></span> <a id="google" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
   </section>
 
@@ -86,6 +92,57 @@
   </section>
 
   <div id="hold-bar" class="hold-bar" hidden><button id="hold" class="primary" aria-pressed="false">Lock compass</button></div>
+  </div>
+
+  <div id="game" class="game" hidden>
+    <section id="g-home">
+      <h2>Shoot an arrow at a distant city</h2>
+      <p class="game-lead">Turn to face it, judge how far it is, and let fly. Five cities, one arrow each.</p>
+      <button id="g-daily" class="primary"></button>
+      <p id="g-daily-note" class="fine"></p>
+      <h3>Or pick a level</h3>
+      <div id="g-levels" class="levels"></div>
+      <h3>Passport</h3>
+      <p id="g-passport-count"></p>
+      <ul id="g-passport" class="stamps"></ul>
+    </section>
+
+    <section id="g-play" hidden>
+      <p class="round"><span id="g-round"></span><span id="g-total"></span></p>
+      <h2 id="g-target" class="target" tabindex="-1"></h2>
+      <p id="g-target-where" class="target-where"></p>
+
+      <div id="g-aim">
+        <div id="g-dial" class="dial" role="slider" tabindex="0" aria-label="Aim" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></div>
+        <p id="g-aim-note" class="confidence" role="status"></p>
+        <button id="g-lock" class="primary wide">Lock my aim</button>
+        <button id="g-aim-switch" class="wide plain"></button>
+      </div>
+
+      <div id="g-draw" hidden>
+        <p id="g-distance" class="draw-distance" aria-live="polite"></p>
+        <div id="g-bow" class="bow" role="slider" tabindex="0" aria-label="Pull the bow to set the distance"></div>
+        <div id="g-tune" class="nudge tune" role="group" aria-label="Fine-tune the distance"></div>
+        <button id="g-shoot" class="primary wide" disabled>Shoot</button>
+        <button id="g-reaim" class="wide plain">Change my aim</button>
+      </div>
+
+      <div id="g-land" hidden>
+        <div id="game-map-slot"></div>
+        <div id="g-result" role="status"></div>
+        <button id="g-next" class="primary wide" hidden></button>
+      </div>
+    </section>
+
+    <section id="g-end" hidden>
+      <h2 id="g-end-title" tabindex="-1"></h2>
+      <p id="g-end-score" class="end-score"></p>
+      <ol id="g-end-rounds" class="places"></ol>
+      <button id="g-share" class="primary wide">Share my score</button>
+      <p id="g-share-note" class="status" role="status"></p>
+      <button id="g-again" class="wide plain">Back to the games</button>
+    </section>
+  </div>
 </main>
 <noscript><p style="padding:2rem">This app needs JavaScript.</p></noscript>
 </body>

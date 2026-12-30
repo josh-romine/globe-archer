@@ -2,7 +2,7 @@
 // There is no tile server on purpose, so nobody else learns where you are looking.
 import * as maplibregl from '../vendor/maplibre/maplibre-gl.mjs';
 import { feature, mesh } from '../vendor/topojson.js';
-import { CIRCUMFERENCE, R, coneHalfWidth, destination, mod, wrapLon } from './geo.js';
+import { CIRCUMFERENCE, R, bearing, coneHalfWidth, destination, distance, mod, wrapLon } from './geo.js';
 
 const INK = '#33241a', RED = '#97291a', FONT = ['Fell'];
 const fc = (features) => ({ type: 'FeatureCollection', features });
@@ -15,16 +15,25 @@ function graticule() {
   return { type: 'MultiLineString', coordinates: lines };
 }
 
-/** The path as a line whose longitudes never jump, so it crosses the date line cleanly. */
+// MapLibre cannot draw beyond about 85° latitude: it slides the line round the edge instead.
+// So lines break there, leaving a small gap at the pole rather than a detour that is not real.
+const POLAR = 85;
+
+/** The path, with longitudes that never jump, so it crosses the date line cleanly. */
 function path(start, heading, from, to) {
-  const n = Math.max(2, Math.ceil((to - from) / 100)), out = [];
-  let prev = destination(start, heading, from).lon;
+  const n = Math.max(2, Math.ceil((to - from) / 50)), lines = [[]];
+  let prev = null;
   for (let i = 0; i <= n; i++) {
     const p = destination(start, heading, from + ((to - from) * i) / n);
-    prev += wrapLon(p.lon - prev);
-    out.push([prev, p.lat]);
+    if (Math.abs(p.lat) > POLAR) {
+      if (lines.at(-1).length) lines.push([]);
+      prev = null;
+      continue;
+    }
+    prev = prev === null ? p.lon : prev + wrapLon(p.lon - prev);
+    lines.at(-1).push([prev, p.lat]);
   }
-  return out;
+  return { type: 'MultiLineString', coordinates: lines.filter((l) => l.length > 1) };
 }
 
 /** The cone as a run of small tiles; one big outline would tangle at the poles and past halfway. */
@@ -43,7 +52,7 @@ function cone(start, heading, km, coneDeg) {
     const [l1, r1] = edge(i);
     const base = l0.lon, ring = [l0, l1, r1, r0, l0].map((p) => [base + wrapLon(p.lon - base), p.lat]);
     const lons = ring.map((c) => c[0]);
-    if (Math.max(...lons) - Math.min(...lons) < 120) polys.push([ring]);
+    if (Math.max(...lons) - Math.min(...lons) < 120 && ring.every((c) => Math.abs(c[1]) <= POLAR)) polys.push([ring]);
     [l0, r0] = [l1, r1];
   }
   return { type: 'MultiPolygon', coordinates: polys };
@@ -72,6 +81,7 @@ export async function createMap(container, { land, seas, lakes, cities }) {
         grid: geo(graticule()),
         cities: geo(fc(known.map((c, i) => pointFeature(c, { name: c.name, order: i, fame: c.fame })))),
         cone: geo(fc([])), path: geo(fc([])), rest: geo(fc([])), stops: geo(fc([])), ends: geo(fc([])),
+        flight: geo(fc([])), correct: geo(fc([])), marks: geo(fc([])),
       },
       layers: [
         { id: 'sea', type: 'background', paint: { 'background-color': '#a9c0ae' } },
@@ -97,6 +107,14 @@ export async function createMap(container, { land, seas, lakes, cities }) {
           'circle-radius': ['match', ['get', 'end'], 'landing', 7, 5], 'circle-color': ['match', ['get', 'end'], 'landing', RED, INK],
           'circle-stroke-color': '#f5ead0', 'circle-stroke-width': 2 } },
         { id: 'end-names', type: 'symbol', source: 'ends', layout: { ...label(RED, 17).layout, 'text-allow-overlap': true, 'text-max-width': 9 }, paint: label(RED).paint },
+        // The arrow game
+        { id: 'correct', type: 'line', source: 'correct', paint: { 'line-color': INK, 'line-width': 2, 'line-dasharray': [3, 2] } },
+        { id: 'flight', type: 'line', source: 'flight', layout: { 'line-cap': 'round' }, paint: { 'line-color': RED, 'line-width': 2.6 } },
+        { id: 'marks', type: 'circle', source: 'marks', paint: {
+          'circle-radius': ['match', ['get', 'mark'], 'start', 4, 7], 'circle-color': ['match', ['get', 'mark'], 'landing', RED, INK],
+          'circle-stroke-color': '#f5ead0', 'circle-stroke-width': 2 } },
+        { id: 'mark-names', type: 'symbol', source: 'marks', layout: { ...label(INK, 17).layout, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.7, 'text-allow-overlap': true },
+          paint: { ...label(INK).paint, 'text-color': ['match', ['get', 'mark'], 'landing', RED, INK] } },
       ],
     },
   });
@@ -107,12 +125,76 @@ export async function createMap(container, { land, seas, lakes, cities }) {
   let touched = 0;
   for (const t of ['dragstart', 'zoomstart']) map.on(t, (e) => { if (e.originalEvent) touched = Date.now(); });
 
+  const empty = fc([]);
+  const EXPLORE = ['cone', 'path', 'rest', 'stops', 'ends'], GAME = ['flight', 'correct', 'marks'];
+  const clear = (ids) => ids.forEach((id) => map.getSource(id).setData(empty));
+  const showCities = (on) => ['city-dots', 'city-names'].forEach((id) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  /** Look at `centre`, zoomed so that `km` of ground fills about 60% of the box. */
+  const frame = (centre, km) => {
+    const box = Math.min(container.clientWidth, container.clientHeight) || 300;
+    const span = Math.sin(Math.min(km, CIRCUMFERENCE / 2) / (2 * R));
+    const globePx = Math.max(box * 0.92, (box * 0.62) / Math.max(span, 0.004));
+    const zoom = Math.log2(((globePx * Math.PI) / 512) * Math.max(0.1, Math.cos((centre.lat * Math.PI) / 180)));
+    map.jumpTo({ center: [mod(centre.lon + 180, 360) - 180, Math.max(-85, Math.min(85, centre.lat))], zoom });
+  };
+  let flightId = 0;
+
   return {
     map,
+    /** Move the globe between the two modes and wipe what the other one drew. */
+    use(mode, slot) {
+      flightId++;
+      slot.append(container);
+      map.resize();
+      clear(mode === 'game' ? EXPLORE : GAME);
+      showCities(mode !== 'game');
+    },
+
+    /** Arrow in flight, with no place names. Resolves true on landing, false if interrupted. */
+    async fly({ start, heading, km }) {
+      const id = ++flightId;
+      clear(GAME); showCities(false); map.resize();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      const el = document.createElement('div');
+      el.className = 'flying-arrow';
+      el.innerHTML = `<svg viewBox="-17 -17 34 34"><path d="M0 -14L-6 2L0 -1L6 2Z" fill="${RED}" stroke="#f5ead0"/><path d="M0 -1V14M0 14L-4 17M0 14L4 17" stroke="${INK}" stroke-width="2"/></svg>`;
+      const arrow = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([start.lon, start.lat]).addTo(map);
+      const ms = 1400 + 2200 * (km / (CIRCUMFERENCE / 2));
+      const landed = await new Promise((resolve) => {
+        let began = null, trailAt = 0;
+        const step = (now) => {
+          if (id !== flightId) return resolve(false);
+          began ??= now;
+          const t = Math.min(1, (now - began) / ms), eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+          const d = km * eased, at = destination(start, heading, d);
+          arrow.setLngLat([at.lon, at.lat]).setRotation(bearing(at, destination(start, heading, d + 5)));
+          frame(at, CIRCUMFERENCE / 2);
+          if (now - trailAt > 90 && d > 1) { trailAt = now; map.getSource('flight').setData(path(start, heading, 0, d)); }
+          t < 1 ? requestAnimationFrame(step) : resolve(true);
+        };
+        requestAnimationFrame(step);
+        // Timers still run when the page cannot paint, so a round can never get stuck here.
+        setTimeout(() => resolve(id === flightId), ms + 2500);
+      });
+      arrow.remove();
+      return landed;
+    },
+
+    /** After landing: the shot, the path that would have hit, and both ends of the miss. */
+    reveal({ start, heading, km, target, landing: point }) {
+      const right = distance(start, target), miss = distance(point, target);
+      map.getSource('flight').setData(path(start, heading, 0, Math.max(km, 0.1)));
+      map.getSource('correct').setData(path(start, bearing(start, target), 0, right));
+      map.getSource('marks').setData(fc([pointFeature(start, { mark: 'start', name: '' }),
+        pointFeature(target, { mark: 'target', name: target.name }), pointFeature(point, { mark: 'landing', name: miss > 40 ? 'Your arrow' : '' })]));
+      showCities(true);
+      frame(destination(point, bearing(point, target), miss / 2), Math.max(miss * 1.3, 600));
+    },
+
     show({ start, heading, km, coneDeg, landingName, startName, stops }, { force = false } = {}) {
       const landing = destination(start, heading, km);
-      map.getSource('path').setData({ type: 'LineString', coordinates: path(start, heading, 0, Math.max(km, 0.1)) });
-      map.getSource('rest').setData(km < CIRCUMFERENCE - 1 ? { type: 'LineString', coordinates: path(start, heading, km, CIRCUMFERENCE) } : fc([]));
+      map.getSource('path').setData(path(start, heading, 0, Math.max(km, 0.1)));
+      map.getSource('rest').setData(km < CIRCUMFERENCE - 1 ? path(start, heading, km, CIRCUMFERENCE) : fc([]));
       map.getSource('stops').setData(fc(stops.map((p) => pointFeature(p, { name: p.name, order: -p.fame }))));
       map.getSource('cone').setData(cone(start, heading, Math.max(km, 1), coneDeg));
       map.getSource('ends').setData(fc([
@@ -121,11 +203,7 @@ export async function createMap(container, { land, seas, lakes, cities }) {
       // Short trips: frame the whole path. Longer ones: look straight at the landing spot.
       const whole = km < CIRCUMFERENCE * 0.3;
       const centre = whole ? destination(start, heading, km / 2) : landing;
-      const span = whole ? Math.sin(Math.min(km, CIRCUMFERENCE / 2) / (2 * R)) : 1;
-      const box = Math.min(container.clientWidth, container.clientHeight);
-      const globePx = Math.max(box * 0.92, (box * 0.62) / Math.max(span, 0.004));
-      const zoom = Math.log2(((globePx * Math.PI) / 512) * Math.max(0.1, Math.cos((centre.lat * Math.PI) / 180)));
-      map.jumpTo({ center: [mod(centre.lon + 180, 360) - 180, Math.max(-85, Math.min(85, centre.lat))], zoom });
+      frame(centre, whole ? km : CIRCUMFERENCE / 2);
     },
   };
 }

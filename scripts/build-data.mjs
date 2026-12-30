@@ -48,7 +48,8 @@ const capitalIds = new Set(), prominence = new Map();
 const byCountry = Map.groupBy(all, (c) => c.country);
 for (const k of known) {
   const near = (byCountry.get(k.cc) ?? []).filter((c) => Math.abs(c.lat - k.lat) < 0.4 && Math.abs(c.lon - k.lon) < 0.4);
-  const hit = near.find((c) => c.id === k.id)
+  const hit = near.filter((c) => fold(c.name) === fold(k.name)).sort((a, b) => b.pop - a.pop)[0]
+    ?? near.find((c) => c.id === k.id)
     ?? near.filter((c) => fold(c.name).includes(fold(k.name).split(/[ ,]/)[0])).sort((a, b) => b.pop - a.pop)[0];
   if (hit && k.isCapital) capitalIds.add(hit.id);
   if (hit) prominence.set(hit.id, Math.max(prominence.get(hit.id) ?? 0, 5 - k.rank));
