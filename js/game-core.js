@@ -87,7 +87,7 @@ export function scoreShot({ gazetteer, start, heading, km, target }) {
 export function shareText({ title, scores, url }) {
   const mark = (s) => (s >= 5000 ? '🎯' : s >= 3500 ? '🟢' : s >= 2000 ? '🟡' : s >= 800 ? '🟠' : '🔴');
   const total = scores.reduce((a, b) => a + b, 0);
-  return `Globe Archer, ${title}\n${scores.map(mark).join('')} ${total.toLocaleString('en-US')} / ${(PERFECT * scores.length).toLocaleString('en-US')}\n${url}`;
+  return `Longshot, ${title}\n${scores.map(mark).join('')} ${total.toLocaleString('en-US')} / ${(PERFECT * scores.length).toLocaleString('en-US')}\n${url}`;
 }
 
 // The bow: a full draw reaches the far side of the world. The curve gives short shots finer control.

@@ -58,5 +58,5 @@ test('drawing the bow and reading it back agree', () => {
   assert.equal(drawToKm(2, 20015), 20015); assert.equal(drawToKm(-1, 20015), 0);
 });
 test('the share text has the total and no city names', () => {
-  assert.equal(shareText({ title: 'daily', scores: [6000, 3600, 2500, 900, 10], url: 'x' }), 'Globe Archer, daily\n🎯🟢🟡🟠🔴 13,010 / 30,000\nx');
+  assert.equal(shareText({ title: 'daily', scores: [6000, 3600, 2500, 900, 10], url: 'x' }), 'Longshot, daily\n🎯🟢🟡🟠🔴 13,010 / 30,000\nx');
 });

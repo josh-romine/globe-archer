@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Globe Archer</title>
-<meta name="description" content="Point your phone in any direction and find out what lies that way.">
+<title>Longshot</title>
+<meta name="description" content="Turn to face a distant city, judge how far it is, and shoot an arrow over the horizon.">
 <meta name="theme-color" content="#dcc797">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='15' fill='%23ecdcb4' stroke='%233b2a1a' stroke-width='1.5'/%3E%3Cpath d='M0-13 4 0 0 13-4 0z' fill='%239c2f1c'/%3E%3C/svg%3E">
 <link rel="preload" href="vendor/fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,11 +13,11 @@
 </head>
 <body>
 
-<main id="intro" class="intro">
-  <h1>Globe Archer</h1>
-  <p class="lead">Point your phone in any direction to find out what lies that way.</p>
-  <div id="intro-start">
+<main id="app">
+  <section id="intro" class="intro" hidden>
+    <button id="intro-back" class="back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</button>
     <h2>Where are you standing?</h2>
+    <p class="lead">Your arrows fly from here, so use the place where you really are.</p>
     <button id="use-location" class="primary" disabled>Use my location</button>
     <p class="or">or name a town or city</p>
     <div class="search">
@@ -27,16 +27,10 @@
     </div>
     <p id="intro-status" class="status" role="status">Unrolling the map…</p>
     <p class="fine">Your location stays on this phone. It is never sent anywhere.</p>
-  </div>
-</main>
+  </section>
 
-<main id="app" hidden>
-  <nav class="modes" aria-label="Mode">
-    <button id="mode-explore" aria-current="page">Explore</button>
-    <button id="mode-game">Arrow game</button>
-  </nav>
-
-  <div id="explore">
+  <div id="explore" hidden>
+  <div class="bar"><button id="explore-back" class="back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back to the game</button></div>
   <header class="dial-area">
     <button id="change-start" class="from"><span class="from-label">From</span> <span id="start-name"></span></button>
     <p class="heading"><span id="heading-deg">0°</span> <span id="heading-word">north</span></p>
@@ -88,23 +82,31 @@
         <input id="cone" type="range" min="2" max="20" step="1">
       </div>
     </details>
-    <p class="fine credits">Cities come from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified). Borders and seas come from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The map is drawn with <a href="https://maplibre.org/">MapLibre</a>. Borders are approximate.</p>
   </section>
 
   <div id="hold-bar" class="hold-bar" hidden><button id="hold" class="primary" aria-pressed="false">Lock compass</button></div>
   </div>
 
-  <div id="game" class="game" hidden>
+  <div id="game" class="game">
     <section id="g-home">
-      <h2>Shoot an arrow at a distant city</h2>
-      <p class="game-lead">Turn to face it, judge how far it is, and let fly. Five cities with one arrow each.</p>
+      <h1>Longshot</h1>
+      <p class="game-lead">Turn to face a distant city, judge how far it is, and let fly. Five cities with one arrow each.</p>
       <button id="g-daily" class="primary"></button>
       <p id="g-daily-note" class="fine"></p>
       <h3>Or pick a challenge</h3>
       <div id="g-levels" class="levels"></div>
+      <div class="pair">
+        <button id="g-practice">Practice</button>
+        <button id="g-how">How to play</button>
+      </div>
+      <p id="g-from" class="from-line" hidden>You are shooting from <span id="g-from-name"></span>. <button id="g-from-change" class="link">Change</button></p>
       <h3>Passport</h3>
       <p id="g-passport-count"></p>
       <ul id="g-passport" class="stamps"></ul>
+      <h3>Explore</h3>
+      <p>Point your phone in any direction to find out what lies that way.</p>
+      <button id="open-explore" class="wide explore-button">Open explore mode</button>
+    <p class="fine credits">Cities come from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified). Borders and seas come from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The map is drawn with <a href="https://maplibre.org/">MapLibre</a>. Borders are approximate.</p>
     </section>
 
     <section id="g-play" hidden>
@@ -132,6 +134,7 @@
         <div id="game-map-slot"></div>
         <div id="g-result" role="status"></div>
         <button id="g-next" class="primary wide" hidden></button>
+        <button id="g-repeat" class="wide plain" hidden>Practice again</button>
       </div>
     </section>
 
@@ -145,6 +148,7 @@
     </section>
   </div>
 </main>
+<dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title"></dialog>
 <noscript><p style="padding:2rem">This app needs JavaScript.</p></noscript>
 </body>
 </html>

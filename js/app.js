@@ -3,12 +3,14 @@ import { buildGazetteer, buildPlaces, compassWord, countryName, landmarkLabel, n
 import { Compass } from './sensors.js';
 import { Dial } from './dial.js';
 import { createGame } from './game.js';
+import { createTutorial } from './tutorial.js';
 import { declination } from '../vendor/wmm.js';
 
 const $ = (id) => document.getElementById(id);
 const UNKNOWN_ACCURACY = 15; // ± degrees to assume when a phone will not say
 
 // ---- Saved settings (this device only) -------------------------------------------------
+// The storage names keep the app's first name, so nobody loses a passport.
 const saved = (() => { try { return JSON.parse(localStorage.getItem('globe-archer')) ?? {}; } catch { return {}; } })();
 const settings = { unit: 'mi', cone: 7, offset: 0, ...saved };
 const save = () => { try { localStorage.setItem('globe-archer', JSON.stringify(settings)); } catch { /* private mode */ } };
@@ -19,8 +21,8 @@ const state = {
   heading: 0, magnetic: null, accuracy: null, needsFlat: false,
   km: 2000 * KM_PER_MILE,
 };
-let places, gazetteer, shapes, mapView, compass, game, recent = [];
-let view = 'explore'; // or 'game'
+let places, gazetteer, shapes, mapView, compass, recent = [];
+let view = 'game'; // or 'explore', or 'intro' (choosing where you stand)
 let notice = '';
 
 // ---- Units and wording -------------------------------------------------------------------
@@ -48,7 +50,8 @@ async function loadData() {
 }
 const introStatus = (msg) => { $('intro-status').textContent = msg; };
 
-loadData().then(() => {
+const ready = loadData();
+ready.then(() => {
   $('use-location').disabled = $('city-search').disabled = false;
   introStatus('');
 }).catch((err) => {
@@ -95,24 +98,34 @@ $('city-search').addEventListener('input', () => {
 });
 
 function begin(point, name) {
-  state.start = { lat: point.lat, lon: point.lon };
+  setStart({ lat: point.lat, lon: point.lon }, name);
+  // Kept for this visit only, so a reload mid-game does not ask again.
+  try { sessionStorage.setItem('globe-archer-start', JSON.stringify({ ...state.start, name })); } catch { /* private mode */ }
+  answerIntro?.(true);
+}
+function setStart(point, name) {
+  state.start = point;
   state.startName = name;
   // This is the right correction as long as the start is roughly where the phone really is.
   state.declination = declination(point.lat, point.lon);
   $('start-name').textContent = name;
-  game?.startChanged();
-  $('intro').hidden = true;
-  $('app').hidden = false;
-  window.scrollTo(0, 0);
-  if (state.mode === 'live') onReading({ magnetic: state.magnetic, accuracy: state.accuracy, needsFlat: state.needsFlat });
-  refresh(true);
-  startMap();
 }
-$('change-start').addEventListener('click', () => {
-  $('app').hidden = true; $('intro').hidden = false;
-  $('city-search').value = ''; $('city-results').replaceChildren(); introStatus('');
-  window.scrollTo(0, 0);
-});
+
+let answerIntro = null;
+/** Asks where the player is. Resolves true once they have answered, false if they went back. */
+function askStart() {
+  const from = view;
+  show('intro');
+  $('city-search').value = ''; $('city-results').replaceChildren();
+  if (places) introStatus('');
+  return new Promise((resolve) => {
+    answerIntro = (ok) => { answerIntro = null; show(from); resolve(ok); };
+  });
+}
+$('intro-back').addEventListener('click', () => answerIntro?.(false));
+/** True once we know where the player stands, asking only if we have to. */
+const ensureStart = async () => !!state.start || askStart();
+$('change-start').addEventListener('click', async () => { if (await askStart()) refresh(true); });
 
 // ---- Heading ---------------------------------------------------------------------------------
 const dial = new Dial($('dial'), (h) => setHeading(h));
@@ -123,6 +136,7 @@ function onReading({ magnetic, accuracy, needsFlat }) {
   if (magnetic === null) return;
   const heading = mod(magnetic + state.declination + settings.offset, 360);
   if (view === 'game') return game.onHeading(heading);
+  if (view !== 'explore') return;
   if (state.mode !== 'live') return;
   const now = performance.now();
   setHeading(heading);
@@ -141,8 +155,8 @@ async function startCompass() {
   const result = await starting;
   $('compass-on').disabled = false;
   notice = { ok: '',
-    denied: 'The compass was not allowed. To be asked again, close this tab and reopen the page. Until then, turn the dial by hand.',
-    none: 'No compass found on this device. Turn the dial by hand.' }[result];
+    denied: 'The compass was not allowed. To be asked again, close this tab and reopen the page. Until then, you can drag the dial.',
+    none: 'No compass was found on this device. You can drag the dial instead.' }[result];
   if (result === 'ok') { state.mode = 'live'; recent = []; }
   refresh(true);
   return notice;
@@ -225,7 +239,7 @@ function drawDial() {
 function confidence() {
   if (notice) return [notice, true];
   if (state.mode === 'hand') return ['Drag the dial to aim.', false];
-  if (state.needsFlat) return ['Lay the phone flat for a moment so it can find north, then raise it.', true];
+  if (state.needsFlat) return ['Hold the phone flat for a moment so it can find north.', true];
   const d = doubt(), off = R * Math.abs(Math.sin(state.km / R)) * Math.min(d, 57) * (Math.PI / 180);
   const size = `±${Math.round(d)}°, or ${fmt(off)} either side at this distance`;
   if (state.accuracy === null) return [`This phone does not report its compass accuracy. Assume ${size}.`, false];
@@ -234,7 +248,7 @@ function confidence() {
 }
 
 function refresh(force = false) {
-  if (!state.start || $('app').hidden || view !== 'explore') return;
+  if (!state.start || view !== 'explore') return;
   lastSlow = performance.now();
   drawDial();
   const [text, warn] = confidence();
@@ -297,20 +311,26 @@ function drawPlaces() {
 }
 
 // ---- Map ------------------------------------------------------------------------------------------------
-function setView(next) {
+function show(next) {
   view = next;
-  for (const v of ['explore', 'game']) {
-    $(v).hidden = v !== next;
-    v === next ? $(`mode-${v}`).setAttribute('aria-current', 'page') : $(`mode-${v}`).removeAttribute('aria-current');
-  }
-  const slot = $(`${next}-map-slot`);
-  mapView ? mapView.use(next, slot) : slot.append($('map'));
+  for (const v of ['intro', 'explore', 'game']) $(v).hidden = v !== next;
   window.scrollTo(0, 0);
-  if (next === 'game') (game ??= createGame({ state, settings, places, gazetteer, fmt, perUnit, startCompass, getMap: () => mapView })).open();
-  else { recent = []; refresh(true); }
 }
-$('mode-explore').addEventListener('click', () => view === 'explore' || setView('explore'));
-$('mode-game').addEventListener('click', () => view === 'game' || setView('game'));
+/** Puts the globe in the given mode's page, starting it the first time. */
+function placeMap(mode) {
+  const slot = $(`${mode}-map-slot`);
+  mapView ? mapView.use(mode, slot) : slot.append($('map'));
+  startMap();
+}
+$('open-explore').addEventListener('click', async () => {
+  if (!(await ensureStart())) return;
+  show('explore');
+  recent = [];
+  placeMap('explore');
+  if (state.mode === 'live') onReading({ magnetic: state.magnetic, accuracy: state.accuracy, needsFlat: state.needsFlat });
+  refresh(true);
+});
+$('explore-back').addEventListener('click', () => { show('game'); game.home(); });
 
 let mapStarted = false;
 async function startMap() {
@@ -323,8 +343,8 @@ async function startMap() {
     document.head.append(css);
     const { createMap } = await import('./map.js');
     mapView = await createMap($('map'), shapes);
-    if (view === 'game') mapView.use('game', $('game-map-slot'));
-    else drawMap(true);
+    if (view === 'explore') drawMap(true);
+    else mapView.use('game', $('game-map-slot'));
   } catch (err) {
     console.error(err);
     $('map').textContent = 'The map could not be drawn on this device. Everything else still works.';
@@ -336,3 +356,17 @@ function drawMap(force) {
 
 showUnits(); showDistance(); showOffset(); showCone();
 $('distance-slider').value = toSlider(state.km);
+
+// ---- Start ----------------------------------------------------------------------------------------------
+const game = createGame({ state, ready, data: () => ({ places, gazetteer }), fmt, perUnit, startCompass, ensureStart, askStart, placeMap, getMap: () => mapView });
+const tutorial = createTutorial({ onPractice: () => game.practice() });
+$('g-how').addEventListener('click', () => tutorial.open());
+try {
+  const { name, lat, lon } = JSON.parse(sessionStorage.getItem('globe-archer-start')) ?? {};
+  if (Number.isFinite(lat) && Number.isFinite(lon)) setStart({ lat, lon }, name);
+} catch { /* nothing usable saved */ }
+game.home();
+if (!settings.welcomed) {
+  settings.welcomed = true; save();
+  tutorial.open();
+}

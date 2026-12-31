@@ -24,12 +24,13 @@ const ICONS = {
   obscure: icon('<path d="M2 31 12 11l7 12 5-7 14 15"/><path d="M14 27l6-6 6 6v10H14Z" fill="#f5ead0"/><path d="M12 28l8-8 8 8" stroke="#97291a" stroke-width="2.6"/><path d="M18 37v-6h4v6M2 37h36"/>'),
 };
 
-export function createGame({ state, settings, places, gazetteer, fmt, perUnit, startCompass, getMap }) {
+export function createGame({ state, ready, data, fmt, perUnit, startCompass, ensureStart, askStart, placeMap, getMap }) {
   const saved = loadSaved();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* private mode: lasts until reload */ } };
-  const pools = buildPools(places.cities);
+  let pools = null;
   let play = null; // { kind, title, targets, rounds: [{ name, score, missKm }] }
-  const aim = { heading: 0, turning: false, note: '', recent: [] };
+  // choice: null until the player picks the compass or the dial, then remembered.
+  const aim = { heading: 0, choice: null, note: '', recent: [] };
   let km = 0, shooting = false, frame = 0, last = null;
 
   const panel = (name) => { for (const p of ['home', 'play', 'end']) $(`g-${p}`).hidden = p !== name; window.scrollTo(0, 0); };
@@ -40,6 +41,8 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
   // ---- Home ---------------------------------------------------------------------------
   function home() {
     play = null;
+    $('g-from').hidden = !state.start;
+    $('g-from-name').textContent = state.startName;
     const today = dateKey(new Date());
     const daily = saved.daily?.date === today ? saved.daily : null, done = daily?.rounds.length ?? 0;
     $('g-daily').textContent = done === ROUNDS ? 'See today’s result' : done ? 'Finish today’s challenge' : 'Play today’s challenge';
@@ -54,22 +57,43 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
     const b = document.createElement('button');
     b.innerHTML = ICONS[id];
     b.append(level.name, Object.assign(document.createElement('small'), { textContent: level.hint }));
-    b.addEventListener('click', () => begin({ kind: id, title: level.name.toLowerCase(), targets: levelTargets(pools, id, Math.random, state.start), rounds: [] }));
+    b.addEventListener('click', () => begin(() => ({ kind: id, title: level.name.toLowerCase(), targets: levelTargets(pools, id, Math.random, state.start), rounds: [] })));
     $('g-levels').append(b);
   }
   $('g-daily').addEventListener('click', () => {
     const date = dateKey(new Date());
-    if (saved.daily?.date !== date) saved.daily = { date, rounds: [] };
-    // Shares its rounds with the saved copy, so a reload cannot hand out a second try.
-    begin({ kind: 'daily', title: `daily challenge, ${longDate(date)}`, targets: dailyTargets(pools, date), rounds: saved.daily.rounds });
+    if (saved.daily?.date === date && saved.daily.rounds.length >= ROUNDS) {
+      play = { kind: 'daily', title: dailyTitle(date), rounds: saved.daily.rounds };
+      return end();
+    }
+    begin(() => {
+      if (saved.daily?.date !== date) saved.daily = { date, rounds: [] };
+      // Shares its rounds with the saved copy, so a reload cannot hand out a second try.
+      return { kind: 'daily', title: dailyTitle(date), targets: dailyTargets(pools, date), rounds: saved.daily.rounds };
+    });
   });
-  function begin(game) {
-    play = game;
-    if (play.rounds.length >= ROUNDS) return end();
-    aim.heading = 0;
-    aim.turning = state.mode !== 'hand'; // the compass is already running
-    aim.note = '';
-    round();
+  const dailyTitle = (date) => `daily challenge, ${longDate(date)}`;
+  const practice = () => begin(() => ({ kind: 'practice', targets: levelTargets(pools, 'capitals', Math.random, state.start), rounds: [] }));
+  $('g-practice').addEventListener('click', practice);
+  $('g-from-change').addEventListener('click', async () => { await askStart(); home(); });
+
+  /** Finds out where the player is if need be, waits for the map data, then starts the game. */
+  let starting = false;
+  async function begin(make) {
+    if (starting) return;
+    starting = true;
+    try {
+      if (!(await ensureStart())) return home();
+      await ready;
+      pools ??= buildPools(data().places.cities);
+      play = make();
+      aim.note = '';
+      placeMap('game');
+      round();
+    } catch (err) {
+      console.error(err);
+      $('g-daily-note').textContent = 'The map did not load. Check your connection and reload the page.';
+    } finally { starting = false; }
   }
 
   // ---- Aim ------------------------------------------------------------------------------
@@ -77,43 +101,62 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
   function round() {
     const t = play.targets[play.rounds.length];
     panel('play');
-    $('g-round').textContent = `Arrow ${play.rounds.length + 1} of ${ROUNDS}`;
-    $('g-total').textContent = `${num(total())} points`;
+    const practising = play.kind === 'practice';
+    $('g-round').textContent = practising ? 'Practice' : `Arrow ${play.rounds.length + 1} of ${ROUNDS}`;
+    $('g-total').textContent = practising ? '' : `${num(total())} points`;
     $('g-target').textContent = t.name;
     const country = countryName(t.cc);
     $('g-target-where').textContent = [t.state !== t.name && t.state, country !== t.name && country].filter(Boolean).join(', ');
-    km = 0; shooting = false;
+    km = 0; shooting = false; aim.heading = 0;
     toAim();
     $('g-target').focus({ preventScroll: true });
   }
-  function toAim() { aim.recent = []; step('aim'); drawAim(); }
+  const turning = () => aim.choice === 'turn' && state.mode !== 'hand';
+  /** Nobody has chosen yet: offer the compass first, because turning is the point of the game. */
+  const inviting = () => aim.choice === null;
+  function toAim() {
+    aim.recent = [];
+    if (inviting() && state.mode !== 'hand') aim.choice = 'turn'; // already switched on in explore mode
+    step('aim'); drawAim();
+  }
   function drawAim() {
     frame ||= requestAnimationFrame(() => {
       frame = 0;
-      const doubt = aim.turning ? state.accuracy ?? 15 : 0;
-      dial.draw({ heading: aim.heading, coneDeg: 2, doubtDeg: doubt, draggable: !aim.turning, blind: aim.turning });
-      const note = aim.note || (!aim.turning ? 'Drag the dial to aim.'
-        : state.needsFlat ? 'Lay the phone flat for a moment so it can find north, then raise it.'
-          : doubt > 20 ? `The compass is weak (±${Math.round(doubt)}°). Move away from metal, or drag to aim.`
-            : `Turn until you face it. The compass is good to about ±${Math.round(doubt)}°.`);
+      const turn = turning(), invite = inviting(), doubt = turn ? state.accuracy ?? 15 : 0;
+      dial.draw({ heading: aim.heading, coneDeg: 2, doubtDeg: doubt, draggable: !turn && !invite, blind: turn || invite });
+      const note = aim.note || (invite ? 'Hold your phone flat and turn to face the city. The compass will follow you.'
+        : !turn ? 'Drag the dial to aim.'
+          : state.needsFlat ? 'Hold the phone flat so it can find north.'
+            : doubt > 20 ? `The compass is weak (±${Math.round(doubt)}°). Move away from metal, or drag to aim.`
+              : `Hold the phone flat and point its top edge at the city. The compass is good to about ±${Math.round(doubt)}°.`);
       if ($('g-aim-note').textContent !== note) $('g-aim-note').textContent = note;
-      $('g-aim-switch').textContent = aim.turning ? 'Drag to aim instead' : 'Aim with the compass';
+      $('g-lock').textContent = invite ? 'Turn on the compass' : 'Lock my aim';
+      $('g-aim-switch').textContent = turn || invite ? 'Drag to aim instead' : 'Aim with the compass';
     });
   }
-  $('g-aim-switch').addEventListener('click', async () => {
+  const dragInstead = () => { aim.choice = 'drag'; aim.heading = 0; aim.note = ''; drawAim(); }; // reset, so the dial does not reveal where they faced
+  let waking = false;
+  async function useCompass() {
+    if (waking) return;
     aim.note = '';
-    if (aim.turning) { aim.turning = false; aim.heading = 0; return drawAim(); } // do not leak where they were facing
     if (state.mode === 'hand') {
+      waking = true;
       const starting = startCompass(); // must follow the tap directly on iPhones
       aim.note = 'Waking the compass…'; drawAim();
-      aim.note = await starting;
-      if (aim.note) return drawAim();
+      const problem = await starting;
+      waking = false;
+      if (problem) { dragInstead(); aim.note = problem; return; }
+      aim.note = '';
     }
-    aim.turning = true; drawAim();
-  });
+    aim.choice = 'turn'; drawAim();
+  }
+  $('g-aim-switch').addEventListener('click', () => (turning() || inviting() ? dragInstead() : useCompass()));
   $('g-lock').addEventListener('click', () => {
+    if (inviting()) return useCompass();
+    if (waking) return;
     // Tapping nudges the phone, so use the aim from just before the tap.
-    if (aim.turning && aim.recent.length) aim.heading = aim.recent[0].h;
+    if (turning() && aim.recent.length) aim.heading = aim.recent[0].h;
+    aim.note = '';
     step('draw'); drawBow();
   });
   $('g-reaim').addEventListener('click', toAim);
@@ -161,19 +204,20 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
     if (shooting || !play) return;
     shooting = true;
     const thisGame = play, target = play.targets[play.rounds.length], start = state.start, shot = { start, heading: aim.heading, km };
-    const r = scoreShot({ gazetteer, target, ...shot });
-    const isNew = !!r.stamp && !saved.passport[r.stamp];
+    const practising = play.kind === 'practice';
+    const r = scoreShot({ gazetteer: data().gazetteer, target, ...shot });
+    const isNew = !practising && !!r.stamp && !saved.passport[r.stamp];
     if (isNew) saved.passport[r.stamp] = { date: dateKey(new Date()), near: target.name };
     // Record it before the animation, so leaving mid-flight does not give the arrow back.
     play.rounds.push({ name: target.name, score: r.score, missKm: r.missKm });
     save();
 
-    $('g-result').replaceChildren(); $('g-next').hidden = true;
+    $('g-result').replaceChildren(); $('g-next').hidden = $('g-repeat').hidden = true;
     step('land'); window.scrollTo(0, 0);
     try { await getMap()?.fly(shot); } catch (err) { console.error(err); }
     if (play !== thisGame) return;
     last = { ...shot, target, landing: r.point };
-    if (!$('game').hidden) showLast(); // they may have switched tabs mid-flight
+    showLast();
 
     const p = (text, cls = '') => Object.assign(document.createElement('p'), { textContent: text, className: cls });
     const score = p(`${num(r.score)} points`, 'score');
@@ -184,12 +228,14 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
       p(`You landed in ${withArticle(r.spot.title)}, ${fmt(r.missKm)} from ${target.name}.`),
       p(`You shot ${fmt(km)} at ${Math.round(aim.heading) % 360}°. ${target.name} lies ${fmt(distance(start, target))} away at ${Math.round(right) % 360}°, ${compassWord(right)}.`),
       ...(isNew ? [p(`New passport stamp: ${countryName(r.stamp)}`, 'new-stamp')] : []));
-    $('g-total').textContent = `${num(total())} points`;
-    $('g-next').textContent = play.rounds.length < ROUNDS ? 'Next city' : 'See my score';
+    if (!practising) $('g-total').textContent = `${num(total())} points`;
+    $('g-repeat').hidden = !practising;
+    $('g-next').textContent = practising ? 'Go to the challenges' : play.rounds.length < ROUNDS ? 'Next city' : 'See my score';
     $('g-next').hidden = false;
   });
   function showLast() { try { getMap()?.reveal(last); } catch (err) { console.error(err); } }
-  $('g-next').addEventListener('click', () => (play.rounds.length < ROUNDS ? round() : end()));
+  $('g-next').addEventListener('click', () => (play.kind === 'practice' ? home() : play.rounds.length < ROUNDS ? round() : end()));
+  $('g-repeat').addEventListener('click', practice);
 
   // ---- End ----------------------------------------------------------------------------------
   function end() {
@@ -218,27 +264,19 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
   $('g-again').addEventListener('click', home);
   $('g-back').addEventListener('click', () => {
     // The daily game is saved after every arrow and can be finished later. The others are not.
-    const wouldLose = play.kind !== 'daily' && play.rounds.length > 0 && play.rounds.length < ROUNDS;
+    const wouldLose = !['daily', 'practice'].includes(play.kind) && play.rounds.length > 0 && play.rounds.length < ROUNDS;
     if (!wouldLose || confirm('Leave this challenge? Your score so far will be lost.')) home();
   });
 
   return {
-    /** Called when the tab is opened. A round in progress carries on where it was. */
-    open() {
-      if (!play) return home();
-      if ($('g-play').hidden) return;
-      if (!$('g-land').hidden) return $('g-next').hidden ? undefined : showLast();
-      if (!$('g-aim').hidden) toAim(); else drawBow(); // units may have changed
-    },
+    home, practice,
     onHeading(h) {
-      if (!aim.turning || !play || $('g-play').hidden || $('g-aim').hidden) return;
+      if (!turning() || !play || $('g-play').hidden || $('g-aim').hidden) return;
       const t = performance.now();
       aim.heading = mod(h, 360);
       aim.recent.push({ t, h: aim.heading });
       while (aim.recent.length > 1 && t - aim.recent[0].t > 400) aim.recent.shift();
       drawAim();
     },
-    /** Shots leave from the new place; a game under way is dropped so rounds stay comparable. */
-    startChanged() { play = null; if (!$('game').hidden) home(); },
   };
 }

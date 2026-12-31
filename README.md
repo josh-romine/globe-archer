@@ -1,10 +1,11 @@
-# Globe Archer
+# Longshot
 
-Point your phone in any direction to find out what lies that way. It is free and needs no account or server.
-It has two modes, built from Phases 1 and 2 of [SPEC.md](SPEC.md):
+Turn to face a distant city, judge how far it is, and shoot an arrow over the horizon. It is free and needs no
+account or server. Built from Phases 1 and 2 of [SPEC.md](SPEC.md):
 
-- **Explore:** point, and see what lies on the line and what is at any distance along it.
-- **Arrow game:** face a named city, pull the bow to set the distance, and shoot. Five arrows, up to 6,000 points each.
+- **The game** opens first. It has a daily challenge, three other challenges, practice shots and a passport.
+- **Explore mode** shows what lies in the direction you point, and what is at any distance along that line. Open it from
+  the main screen.
 
 ## Put it online (GitHub Pages)
 
@@ -21,23 +22,19 @@ Every push to that branch updates the site. Phones may keep an old copy for abou
 
 Use **Safari on iPhone** or **Chrome on Android**, not a browser inside another app.
 
-1. Open the link and tap **Use my location** (or type a city).
-2. Tap **Turn on compass** and allow it.
-3. Lay the phone flat for a moment, then raise it and turn around. The heading should follow you.
-4. Compare with the phone's own compass app set to true north. If it is off, wave the phone in a figure of
-   eight away from metal and magnetic cases, or use **Adjust the compass**.
-5. Tap **Lock compass** to freeze the heading, then change the distance and read the list.
+1. Open the link. The welcome scroll appears on your first visit. Read it, or close it with the X.
+2. Tap **Take a practice shot**, then **Use my location** (or type a city).
+3. Tap **Turn on the compass** and allow it.
+4. Hold the phone flat, point its top edge at the city and tap **Lock my aim**.
+5. Pull the bow down, fine-tune with the buttons, then tap **Shoot**.
+6. Play today's challenge, and check with a friend that your five cities match. Reload and check that your passport and
+   score are still there.
 
-To check the numbers without a compass: choose Denver, enter heading 267 and 2,000 miles. San Francisco should be
-listed at about 950 miles, and the landing spot should be the North Pacific Ocean near 33° N, 140° W.
+To check the compass, open **explore mode** and compare its heading with your phone's own compass app set to true north.
+If it is off, move away from metal and magnetic cases, or use **Adjust the compass**.
 
-### The arrow game
-
-1. Open the **Arrow game** tab and start **today's challenge** or another one.
-2. Tap **Aim with the compass**, face the city and tap **Lock my aim**. The dial goes blank on purpose.
-   Or drag the dial instead.
-3. Pull the bow down, let go, fine-tune with the buttons, then tap **Shoot**.
-4. Check with a friend that today's five cities match, and that your passport is still there after a reload.
+To check the numbers, open explore mode from Denver with heading 267 and 2,000 miles. San Francisco should be listed at
+about 950 miles, and the landing spot should be the North Pacific Ocean near 33° N, 140° W.
 
 If you refused a permission: on iPhone, close the tab and open the link again; on Android, tap the icon beside the
 address, then Permissions.
