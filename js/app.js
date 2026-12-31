@@ -242,7 +242,7 @@ function confidence() {
   if (state.needsFlat) return ['Hold the phone flat for a moment so it can find north.', true];
   const d = doubt(), off = R * Math.abs(Math.sin(state.km / R)) * Math.min(d, 57) * (Math.PI / 180);
   const size = `±${Math.round(d)}°, or ${fmt(off)} either side at this distance`;
-  if (state.accuracy === null) return [`This phone does not report its compass accuracy. Assume ${size}.`, false];
+  if (state.accuracy === null) return [`Assume the compass is good to ${size}.`, false];
   if (d > 20) return [`The compass is weak: ${size}. Move away from metal and wave the phone in a figure of eight.`, true];
   return [`The compass is good to ${size}.`, false];
 }
@@ -359,7 +359,7 @@ $('distance-slider').value = toSlider(state.km);
 
 // ---- Start ----------------------------------------------------------------------------------------------
 const game = createGame({ state, ready, data: () => ({ places, gazetteer }), fmt, perUnit, startCompass, ensureStart, askStart, placeMap, getMap: () => mapView });
-const tutorial = createTutorial({ onPractice: () => game.practice() });
+const tutorial = createTutorial({ onPractice: () => game.practice({ first: true }) });
 $('g-how').addEventListener('click', () => tutorial.open());
 try {
   const { name, lat, lon } = JSON.parse(sessionStorage.getItem('globe-archer-start')) ?? {};

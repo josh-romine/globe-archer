@@ -26,7 +26,7 @@ function roseMarkup() {
   s += '</g><g class="letters">';
   POINTS.forEach((p, i) => {
     const big = p.length === 1;
-    s += `<text transform="rotate(${i * 45})" y="${big ? -75 : -74}" font-size="${big ? 15 : 9}"${p === 'N' ? ' style="fill:#97291a"' : ''}>${p}</text>`;
+    s += `<text class="${big ? 'major' : 'minor'}" transform="rotate(${i * 45})" y="${big ? -75 : -74}" font-size="${big ? 15 : 9}"${p === 'N' ? ' style="fill:#97291a"' : ''}>${p}</text>`;
   });
   return s + '</g>';
 }
@@ -64,7 +64,7 @@ export class Dial {
     });
   }
 
-  /** `blind` hides everything that would give the direction away (for the arrow game). */
+  /** `blind` hides the rose until there is a real heading to show. */
   draw({ heading, coneDeg, doubtDeg, draggable, blind = false }) {
     this.heading = heading;
     this.draggable = draggable;
@@ -72,7 +72,7 @@ export class Dial {
     this.el.setAttribute('aria-disabled', String(!draggable));
     this.el.classList.toggle('blind', blind);
     this.el.setAttribute('aria-valuenow', blind ? '0' : String(Math.round(heading) % 360));
-    this.el.setAttribute('aria-valuetext', blind ? 'hidden while aiming' : `${Math.round(heading) % 360} degrees`);
+    this.el.setAttribute('aria-valuetext', blind ? 'compass is off' : `${Math.round(heading) % 360} degrees`);
     this.card.setAttribute('transform', `rotate(${(-heading).toFixed(2)})`);
     if (coneDeg !== this.lastCone) this.cone.setAttribute('d', wedge((this.lastCone = coneDeg), 90));
     const doubt = Math.max(doubtDeg ?? 0, 0) + coneDeg;

@@ -2,7 +2,7 @@
 import { CIRCUMFERENCE, bearing, distance, mod } from './geo.js';
 import { compassWord, countryName, withArticle } from './places.js';
 import { Dial } from './dial.js';
-import { LEVELS, PERFECT, ROUNDS, buildPools, dailyTargets, dateKey, drawToKm, kmToDraw, levelTargets, scoreShot, shareText } from './game-core.js';
+import { LEVELS, PERFECT, ROUNDS, buildPools, dailyTargets, dateKey, firstPracticeTarget, drawToKm, kmToDraw, levelTargets, scoreShot, shareText } from './game-core.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_KM = CIRCUMFERENCE / 2;
@@ -73,8 +73,9 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
     });
   });
   const dailyTitle = (date) => `daily challenge, ${longDate(date)}`;
-  const practice = () => begin(() => ({ kind: 'practice', targets: levelTargets(pools, 'capitals', Math.random, state.start), rounds: [] }));
-  $('g-practice').addEventListener('click', practice);
+  const practice = ({ first = false } = {}) => begin(() => ({ kind: 'practice', rounds: [],
+    targets: first ? [firstPracticeTarget(pools, state.start)] : levelTargets(pools, 'capitals', Math.random, state.start) }));
+  $('g-practice').addEventListener('click', () => practice());
   $('g-from-change').addEventListener('click', async () => { await askStart(); home(); });
 
   /** Finds out where the player is if need be, waits for the map data, then starts the game. */
@@ -123,7 +124,7 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
     frame ||= requestAnimationFrame(() => {
       frame = 0;
       const turn = turning(), invite = inviting(), doubt = turn ? state.accuracy ?? 15 : 0;
-      dial.draw({ heading: aim.heading, coneDeg: 2, doubtDeg: doubt, draggable: !turn && !invite, blind: turn || invite });
+      dial.draw({ heading: aim.heading, coneDeg: 2, doubtDeg: doubt, draggable: !turn && !invite, blind: invite });
       const note = aim.note || (invite ? 'Hold your phone flat and turn to face the city. The compass will follow you.'
         : !turn ? 'Drag the dial to aim.'
           : state.needsFlat ? 'Hold the phone flat so it can find north.'
@@ -134,7 +135,7 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
       $('g-aim-switch').textContent = turn || invite ? 'Drag to aim instead' : 'Aim with the compass';
     });
   }
-  const dragInstead = () => { aim.choice = 'drag'; aim.heading = 0; aim.note = ''; drawAim(); }; // reset, so the dial does not reveal where they faced
+  const dragInstead = () => { aim.choice = 'drag'; aim.note = ''; drawAim(); };
   let waking = false;
   async function useCompass() {
     if (waking) return;
@@ -235,7 +236,7 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
   });
   function showLast() { try { getMap()?.reveal(last); } catch (err) { console.error(err); } }
   $('g-next').addEventListener('click', () => (play.kind === 'practice' ? home() : play.rounds.length < ROUNDS ? round() : end()));
-  $('g-repeat').addEventListener('click', practice);
+  $('g-repeat').addEventListener('click', () => practice());
 
   // ---- End ----------------------------------------------------------------------------------
   function end() {

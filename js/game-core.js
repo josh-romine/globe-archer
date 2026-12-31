@@ -62,6 +62,9 @@ export function pickTargets(pools, levels, random, start = null) {
   return chosen;
 }
 export const levelTargets = (pools, level, random, start) => pickTargets(pools, Array(ROUNDS).fill(level), random, start);
+/** The first practice shot is an easy one for most players: Mexico City, unless they live there. */
+export const firstPracticeTarget = (pools, start) =>
+  pools.capitals.get('MX').find((c) => distance(start, c) >= 300) ?? pools.capitals.get('CA')[0];
 /** The daily five never depend on where the player is. */
 export const dailyTargets = (pools, date) => pickTargets(pools, DAILY_MIX, seededRandom(`globe-archer ${date}`));
 

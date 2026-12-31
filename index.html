@@ -32,10 +32,12 @@
   <div id="explore" hidden>
   <div class="bar"><button id="explore-back" class="back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back to the game</button></div>
   <header class="dial-area">
-    <button id="change-start" class="from"><span class="from-label">From</span> <span id="start-name"></span></button>
-    <p class="heading"><span id="heading-deg">0°</span> <span id="heading-word">north</span></p>
-    <div id="dial" class="dial" role="slider" tabindex="0" aria-label="Heading" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></div>
-    <p id="confidence" class="confidence" role="status"></p>
+    <div id="dial" class="dial small" role="slider" tabindex="0" aria-label="Heading" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></div>
+    <div class="readout">
+      <button id="change-start" class="from"><span class="from-label">From</span> <span id="start-name"></span></button>
+      <p class="heading"><span id="heading-deg">0°</span> <span id="heading-word">north</span></p>
+      <p id="confidence" class="confidence" role="status"></p>
+    </div>
     <div id="manual-row" class="manual-row">
       <button id="compass-on" class="primary">Turn on compass</button>
       <label class="heading-field">Heading <input id="heading-input" type="number" inputmode="numeric" min="0" max="359" step="1"><span>°</span></label>
@@ -43,8 +45,8 @@
   </header>
 
   <section class="reach" aria-labelledby="reach-title">
-    <h2 id="reach-title">How far?</h2>
     <div class="distance">
+      <h2 id="reach-title">How far?</h2>
       <input id="distance" type="text" inputmode="decimal" autocomplete="off" aria-label="Distance">
       <div class="units" role="group" aria-label="Units">
         <button data-unit="mi">miles</button><button data-unit="km">km</button>

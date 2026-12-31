@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bearing, distance } from '../js/geo.js';
 import { buildGazetteer, buildPlaces } from '../js/places.js';
-import { LEVELS, PERFECT, buildPools, dailyTargets, dateKey, drawToKm, kmToDraw, levelTargets, scoreShot, seededRandom, shareText } from '../js/game-core.js';
+import { LEVELS, PERFECT, buildPools, dailyTargets, dateKey, drawToKm, firstPracticeTarget, kmToDraw, levelTargets, scoreShot, seededRandom, shareText } from '../js/game-core.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url)));
 const { cities } = buildPlaces(load('cities.json'), load('landmarks.json'));
@@ -49,6 +49,10 @@ test('a game has five targets in five countries, not on your doorstep', () => {
     assert.equal(t.length, 5); assert.equal(new Set(t.map((c) => c.cc)).size, 5);
     assert.ok(t.every((c) => distance(DENVER, c) >= 300));
   }
+});
+test('the first practice city is Mexico City, unless the player lives there', () => {
+  assert.equal(firstPracticeTarget(pools, DENVER).name, 'Mexico City');
+  assert.notEqual(firstPracticeTarget(pools, { lat: 19.4, lon: -99.1 }).name, 'Mexico City');
 });
 test('the date is the player’s own calendar day', () => {
   assert.equal(dateKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
