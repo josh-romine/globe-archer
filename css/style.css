@@ -121,27 +121,30 @@ h3 { margin: 2rem 0 .5rem; font-size: 1.35rem; font-weight: 400; line-height: 1.
 #g-daily { width: 100%; }
 #g-daily-note { margin-top: .4rem; }
 .levels { display: grid; gap: .6rem; }
-.levels button { text-align: left; padding: .6rem .9rem; font-size: 1.25rem; line-height: 1.25; }
+.levels button { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: .9rem; align-items: center; text-align: left; padding: .6rem .9rem; font-size: 1.25rem; line-height: 1.25; }
+.levels svg { width: 2.6rem; height: 2.6rem; grid-row: 1 / 3; }
 .levels small { display: block; font-size: 1rem; color: var(--ink-soft); }
 .stamps { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .stamps li { border: 1.5px solid var(--vermilion); color: var(--vermilion); border-radius: 3px; padding: .15rem .6rem; line-height: 1.25; }
-#g-play { padding-top: 1rem; text-align: center; }
+#g-play { padding-top: .25rem; text-align: center; }
+.back { display: flex; align-items: center; gap: .5rem; border: 0; padding: 0 .5rem 0 0; color: var(--vermilion); }
+.back svg { width: .6rem; height: 1rem; }
 .round { display: flex; justify-content: space-between; color: var(--ink-soft); }
 .target { font-size: clamp(2.2rem, 11vw, 3rem); line-height: 1.02; margin-top: .35rem; overflow-wrap: anywhere; }
 .target:focus, #g-end-title:focus { outline: none; }
 .target-where { font-size: 1.2rem; font-style: italic; margin-bottom: .75rem; }
-#g-aim .dial { width: min(72vw, 38dvh, 20rem); }
+#g-aim .dial { width: min(72vw, 36dvh, 20rem); }
 .dial .arrow { display: none; }
 .dial.blind .points, .dial.blind .letters { display: none; }
 .dial.blind .arrow { display: block; }
 .dial.blind .rhumb { stroke: var(--ink-soft); }
 .draw-distance { font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.bow { height: min(40dvh, 19rem); touch-action: none; cursor: grab; margin: .25rem 0 .5rem; -webkit-user-select: none; user-select: none; }
+.bow { height: min(34dvh, 19rem); touch-action: none; cursor: grab; margin: .25rem 0 .5rem; -webkit-user-select: none; user-select: none; }
 .bow svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .bow text { font-family: var(--body); font-style: italic; fill: var(--ink-soft); text-anchor: middle; }
 .tune { grid-template-columns: repeat(4, 1fr); margin: 0 0 .75rem; }
 .flying-arrow { width: 34px; height: 34px; pointer-events: none; }
-#g-land .map { height: min(30dvh, 22rem); }
+#g-land .map { height: min(25dvh, 22rem); }
 #g-result { min-height: 8rem; margin: .6rem 0 .75rem; line-height: 1.3; }
 .score { font-size: 2.6rem; line-height: 1.05; }
 .score small { display: block; line-height: 1.3; margin-top: .15rem; font-size: 1.1rem; color: var(--ink-soft); }

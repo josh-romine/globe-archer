@@ -1,6 +1,6 @@
 # Globe Archer
 
-Point your phone in any direction and find out what lies that way, however far. Free, no accounts, no server.
+Point your phone in any direction to find out what lies that way. It is free and needs no account or server.
 It has two modes, built from Phases 1 and 2 of [SPEC.md](SPEC.md):
 
 - **Explore:** point, and see what lies on the line and what is at any distance along it.
@@ -33,8 +33,8 @@ listed at about 950 miles, and the landing spot should be the North Pacific Ocea
 
 ### The arrow game
 
-1. Open the **Arrow game** tab and start **today's challenge** or a level.
-2. Tap **Aim by turning, with the compass**, face the city and tap **Lock my aim**. The dial goes blank on purpose.
+1. Open the **Arrow game** tab and start **today's challenge** or another one.
+2. Tap **Aim with the compass**, face the city and tap **Lock my aim**. The dial goes blank on purpose.
    Or drag the dial instead.
 3. Pull the bow down, let go, fine-tune with the buttons, then tap **Shoot**.
 4. Check with a friend that today's five cities match, and that your passport is still there after a reload.

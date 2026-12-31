@@ -229,8 +229,8 @@ function confidence() {
   const d = doubt(), off = R * Math.abs(Math.sin(state.km / R)) * Math.min(d, 57) * (Math.PI / 180);
   const size = `±${Math.round(d)}°, or ${fmt(off)} either side at this distance`;
   if (state.accuracy === null) return [`This phone does not report its compass accuracy. Assume ${size}.`, false];
-  if (d > 20) return [`Weak compass: ${size}. Move away from metal and wave the phone in a figure of eight.`, true];
-  return [`Compass good to ${size}.`, false];
+  if (d > 20) return [`The compass is weak: ${size}. Move away from metal and wave the phone in a figure of eight.`, true];
+  return [`The compass is good to ${size}.`, false];
 }
 
 function refresh(force = false) {

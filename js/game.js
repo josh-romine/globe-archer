@@ -16,6 +16,14 @@ function loadSaved() {
   } catch { return { passport: {}, daily: null }; }
 }
 
+const icon = (body) => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#33241a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const ICONS = {
+  // A domed capitol, a skyline, and a hut among hills.
+  capitals: icon('<path d="M20 8V3l5 1.5-5 1.5" fill="#97291a" stroke="#97291a"/><path d="M12 17a8 9 0 0 1 16 0Z" fill="#97291a"/><path d="M8 17h24v4H8zM5 33h30v4H5zM10 21v12M16.7 21v12M23.3 21v12M30 21v12"/>'),
+  major: icon('<path d="M3 37V21h8v16M29 37V17h8v20M11 37V12h9v25"/><path d="M20 37V8l4.5-5L29 8v29Z" fill="#97291a"/><path d="M2 37h36M14 17h3M14 22h3M14 27h3M32 22h2M32 27h2M6 26h2M6 31h2"/>'),
+  obscure: icon('<path d="M2 31 12 11l7 12 5-7 14 15"/><path d="M14 27l6-6 6 6v10H14Z" fill="#f5ead0"/><path d="M12 28l8-8 8 8" stroke="#97291a" stroke-width="2.6"/><path d="M18 37v-6h4v6M2 37h36"/>'),
+};
+
 export function createGame({ state, settings, places, gazetteer, fmt, perUnit, startCompass, getMap }) {
   const saved = loadSaved();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* private mode: lasts until reload */ } };
@@ -35,7 +43,7 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
     const today = dateKey(new Date());
     const daily = saved.daily?.date === today ? saved.daily : null, done = daily?.rounds.length ?? 0;
     $('g-daily').textContent = done === ROUNDS ? 'See today’s result' : done ? 'Finish today’s challenge' : 'Play today’s challenge';
-    $('g-daily-note').textContent = `${longDate(today)}. The same five cities for everyone, one try a day.`;
+    $('g-daily-note').textContent = `${longDate(today)}`;
     const stamps = Object.entries(saved.passport).sort((a, b) => countryName(a[0]).localeCompare(countryName(b[0])));
     $('g-passport-count').textContent = stamps.length ? `${stamps.length} ${stamps.length === 1 ? 'country' : 'countries'} hit so far.`
       : 'Every country your arrows land in gets a stamp here.';
@@ -44,6 +52,7 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
   }
   for (const [id, level] of Object.entries(LEVELS)) {
     const b = document.createElement('button');
+    b.innerHTML = ICONS[id];
     b.append(level.name, Object.assign(document.createElement('small'), { textContent: level.hint }));
     b.addEventListener('click', () => begin({ kind: id, title: level.name.toLowerCase(), targets: levelTargets(pools, id, Math.random, state.start), rounds: [] }));
     $('g-levels').append(b);
@@ -85,10 +94,10 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
       dial.draw({ heading: aim.heading, coneDeg: 2, doubtDeg: doubt, draggable: !aim.turning, blind: aim.turning });
       const note = aim.note || (!aim.turning ? 'Drag the dial to aim.'
         : state.needsFlat ? 'Lay the phone flat for a moment so it can find north, then raise it.'
-          : doubt > 20 ? `Weak compass (±${Math.round(doubt)}°). Move away from metal, or drag to aim.`
-            : `Turn until you face it. Compass good to about ±${Math.round(doubt)}°.`);
+          : doubt > 20 ? `The compass is weak (±${Math.round(doubt)}°). Move away from metal, or drag to aim.`
+            : `Turn until you face it. The compass is good to about ±${Math.round(doubt)}°.`);
       if ($('g-aim-note').textContent !== note) $('g-aim-note').textContent = note;
-      $('g-aim-switch').textContent = aim.turning ? 'Drag to aim instead' : 'Aim by turning, with the compass';
+      $('g-aim-switch').textContent = aim.turning ? 'Drag to aim instead' : 'Aim with the compass';
     });
   }
   $('g-aim-switch').addEventListener('click', async () => {
@@ -201,12 +210,17 @@ export function createGame({ state, settings, places, gazetteer, fmt, perUnit, s
     const text = shareText({ title: play.title, scores: play.rounds.map((r) => r.score), url: location.origin + location.pathname });
     try {
       if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); $('g-share-note').textContent = 'Copied. Paste it to a friend.'; }
+      else { await navigator.clipboard.writeText(text); $('g-share-note').textContent = 'Your score is copied. Paste it to a friend.'; }
     } catch (err) {
       if (err.name !== 'AbortError') $('g-share-note').textContent = text; // at least show it
     }
   });
   $('g-again').addEventListener('click', home);
+  $('g-back').addEventListener('click', () => {
+    // The daily game is saved after every arrow and can be finished later. The others are not.
+    const wouldLose = play.kind !== 'daily' && play.rounds.length > 0 && play.rounds.length < ROUNDS;
+    if (!wouldLose || confirm('Leave this challenge? Your score so far will be lost.')) home();
+  });
 
   return {
     /** Called when the tab is opened. A round in progress carries on where it was. */

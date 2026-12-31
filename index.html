@@ -15,7 +15,7 @@
 
 <main id="intro" class="intro">
   <h1>Globe Archer</h1>
-  <p class="lead">Point your phone in any direction and find out what lies that way, however far.</p>
+  <p class="lead">Point your phone in any direction to find out what lies that way.</p>
   <div id="intro-start">
     <h2>Where are you standing?</h2>
     <button id="use-location" class="primary" disabled>Use my location</button>
@@ -88,7 +88,7 @@
         <input id="cone" type="range" min="2" max="20" step="1">
       </div>
     </details>
-    <p class="fine credits">Cities from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified). Borders and seas from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Map drawn with <a href="https://maplibre.org/">MapLibre</a>. Borders are approximate.</p>
+    <p class="fine credits">Cities come from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified). Borders and seas come from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The map is drawn with <a href="https://maplibre.org/">MapLibre</a>. Borders are approximate.</p>
   </section>
 
   <div id="hold-bar" class="hold-bar" hidden><button id="hold" class="primary" aria-pressed="false">Lock compass</button></div>
@@ -97,10 +97,10 @@
   <div id="game" class="game" hidden>
     <section id="g-home">
       <h2>Shoot an arrow at a distant city</h2>
-      <p class="game-lead">Turn to face it, judge how far it is, and let fly. Five cities, one arrow each.</p>
+      <p class="game-lead">Turn to face it, judge how far it is, and let fly. Five cities with one arrow each.</p>
       <button id="g-daily" class="primary"></button>
       <p id="g-daily-note" class="fine"></p>
-      <h3>Or pick a level</h3>
+      <h3>Or pick a challenge</h3>
       <div id="g-levels" class="levels"></div>
       <h3>Passport</h3>
       <p id="g-passport-count"></p>
@@ -108,6 +108,7 @@
     </section>
 
     <section id="g-play" hidden>
+      <button id="g-back" class="back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>All challenges</button>
       <p class="round"><span id="g-round"></span><span id="g-total"></span></p>
       <h2 id="g-target" class="target" tabindex="-1"></h2>
       <p id="g-target-where" class="target-where"></p>
@@ -140,7 +141,7 @@
       <ol id="g-end-rounds" class="places"></ol>
       <button id="g-share" class="primary wide">Share my score</button>
       <p id="g-share-note" class="status" role="status"></p>
-      <button id="g-again" class="wide plain">Back to the games</button>
+      <button id="g-again" class="wide plain">All challenges</button>
     </section>
   </div>
 </main>
