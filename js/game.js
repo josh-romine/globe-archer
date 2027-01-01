@@ -1,6 +1,6 @@
 // Screens for the arrow game. The rules live in game-core.js.
 import { CIRCUMFERENCE, bearing, distance, mod } from './geo.js';
-import { compassWord, countryName, withArticle } from './places.js';
+import { countryName, withArticle } from './places.js';
 import { Dial } from './dial.js';
 import { LEVELS, PERFECT, ROUNDS, buildPools, dailyTargets, dateKey, firstPracticeTarget, drawToKm, kmToDraw, levelTargets, scoreShot, shareText } from './game-core.js';
 
@@ -24,7 +24,7 @@ const ICONS = {
   obscure: icon('<path d="M2 31 12 11l7 12 5-7 14 15"/><path d="M14 27l6-6 6 6v10H14Z" fill="#f5ead0"/><path d="M12 28l8-8 8 8" stroke="#97291a" stroke-width="2.6"/><path d="M18 37v-6h4v6M2 37h36"/>'),
 };
 
-export function createGame({ state, ready, data, fmt, perUnit, startCompass, ensureStart, askStart, placeMap, getMap }) {
+export function createGame({ state, ready, data, fmt, perUnit, startCompass, ensureStart, askStart, placeMap, mapReady }) {
   const saved = loadSaved();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* private mode: lasts until reload */ } };
   let pools = null;
@@ -215,7 +215,11 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
 
     $('g-result').replaceChildren(); $('g-next').hidden = $('g-repeat').hidden = true;
     step('land'); window.scrollTo(0, 0);
-    try { await getMap()?.fly(shot); } catch (err) { console.error(err); }
+    last = null;
+    // The globe may still be loading on a slow phone. Wait for it, but not forever.
+    const globe = await Promise.race([mapReady, new Promise((resolve) => setTimeout(resolve, 12000))]);
+    if (play !== thisGame) return;
+    try { await globe?.fly(shot); } catch (err) { console.error(err); }
     if (play !== thisGame) return;
     last = { ...shot, target, landing: r.point };
     showLast();
@@ -224,24 +228,36 @@ export function createGame({ state, ready, data, fmt, perUnit, startCompass, ens
     const score = p(`${num(r.score)} points`, 'score');
     score.append(Object.assign(document.createElement('small'), {
       textContent: r.inCountry ? `${num(r.base)} for distance, 1,000 for hitting ${withArticle(countryName(target.cc))}` : `No country bonus: you missed ${withArticle(countryName(target.cc))}` }));
+    const compare = (rows) => {
+      const dl = Object.assign(document.createElement('dl'), { className: 'compare' });
+      for (const [label, far, deg] of rows) {
+        dl.append(Object.assign(document.createElement('dt'), { textContent: `${label}:` }),
+          Object.assign(document.createElement('dd'), { textContent: `${fmt(far)} at ${Math.round(deg) % 360}°` }));
+      }
+      return dl;
+    };
     const right = bearing(start, target);
     $('g-result').replaceChildren(score,
       p(`You landed in ${withArticle(r.spot.title)}, ${fmt(r.missKm)} from ${target.name}.`),
-      p(`You shot ${fmt(km)} at ${Math.round(aim.heading) % 360}°. ${target.name} lies ${fmt(distance(start, target))} away at ${Math.round(right) % 360}°, ${compassWord(right)}.`),
+      compare([['Your shot', km, aim.heading], [target.name, distance(start, target), right]]),
       ...(isNew ? [p(`New passport stamp: ${countryName(r.stamp)}`, 'new-stamp')] : []));
     if (!practising) $('g-total').textContent = `${num(total())} points`;
     $('g-repeat').hidden = !practising;
     $('g-next').textContent = practising ? 'Go to the challenges' : play.rounds.length < ROUNDS ? 'Next city' : 'See my score';
     $('g-next').hidden = false;
   });
-  function showLast() { try { getMap()?.reveal(last); } catch (err) { console.error(err); } }
+  /** Draws the result, even if the globe only turns up after the score is on screen. */
+  function showLast() {
+    const shown = last;
+    mapReady.then((globe) => { if (last === shown && play && !$('g-land').hidden) globe?.reveal(shown); }).catch(console.error);
+  }
   $('g-next').addEventListener('click', () => (play.kind === 'practice' ? home() : play.rounds.length < ROUNDS ? round() : end()));
   $('g-repeat').addEventListener('click', () => practice());
 
   // ---- End ----------------------------------------------------------------------------------
   function end() {
     $('g-end-title').textContent = play.kind === 'daily' ? 'Today’s challenge' : LEVELS[play.kind].name;
-    $('g-end-score').replaceChildren(num(total()), ' ', Object.assign(document.createElement('small'), { textContent: `of ${num(PERFECT * ROUNDS)}` }));
+    $('g-end-score').replaceChildren(num(total()), ' ', Object.assign(document.createElement('small'), { textContent: `of ${num(PERFECT * play.rounds.length)}` }));
     $('g-end-rounds').replaceChildren(...play.rounds.map((r) => {
       const li = document.createElement('li');
       li.append(Object.assign(document.createElement('span'), { className: 'name', textContent: r.name }),

@@ -332,7 +332,9 @@ $('open-explore').addEventListener('click', async () => {
 });
 $('explore-back').addEventListener('click', () => { show('game'); game.home(); });
 
-let mapStarted = false;
+let mapStarted = false, mapSettled;
+/** Resolves to the globe once it is drawn, or to null if this device cannot draw it. */
+const mapReady = new Promise((resolve) => { mapSettled = resolve; });
 async function startMap() {
   if (mapStarted) return;
   mapStarted = true;
@@ -345,9 +347,11 @@ async function startMap() {
     mapView = await createMap($('map'), shapes);
     if (view === 'explore') drawMap(true);
     else mapView.use('game', $('game-map-slot'));
+    mapSettled(mapView);
   } catch (err) {
     console.error(err);
     $('map').textContent = 'The map could not be drawn on this device. Everything else still works.';
+    mapSettled(null);
   }
 }
 function drawMap(force) {
@@ -358,7 +362,7 @@ showUnits(); showDistance(); showOffset(); showCone();
 $('distance-slider').value = toSlider(state.km);
 
 // ---- Start ----------------------------------------------------------------------------------------------
-const game = createGame({ state, ready, data: () => ({ places, gazetteer }), fmt, perUnit, startCompass, ensureStart, askStart, placeMap, getMap: () => mapView });
+const game = createGame({ state, ready, data: () => ({ places, gazetteer }), fmt, perUnit, startCompass, ensureStart, askStart, placeMap, mapReady });
 const tutorial = createTutorial({ onPractice: () => game.practice({ first: true }) });
 $('g-how').addEventListener('click', () => tutorial.open());
 try {

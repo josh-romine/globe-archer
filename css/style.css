@@ -212,3 +212,6 @@ h3 { margin: 2rem 0 .5rem; font-size: 1.35rem; font-weight: 400; line-height: 1.
 #explore .landing { min-height: 5.6rem; margin: 0 0 .75rem; }
 #explore .landing-name { font-size: 1.6rem; }
 #explore .map { height: min(42dvh, 20rem); }
+.compare { display: grid; grid-template-columns: auto auto; justify-content: center; gap: .1rem .7rem; margin: .5rem 0; font-size: 1.2rem; }
+.compare dt { text-align: right; color: var(--ink-soft); overflow-wrap: anywhere; }
+.compare dd { margin: 0; text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }

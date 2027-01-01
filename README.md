@@ -27,7 +27,7 @@ Use **Safari on iPhone** or **Chrome on Android**, not a browser inside another 
 3. Tap **Turn on the compass** and allow it.
 4. Hold the phone flat, point its top edge at the city and tap **Lock my aim**.
 5. Pull the bow down, fine-tune with the buttons, then tap **Shoot**.
-6. Play today's challenge, and check with a friend that your five cities match. Reload and check that your passport and
+6. Play today's challenge, and check with a friend that your four cities match. Reload and check that your passport and
    score are still there.
 
 To check the compass, open **explore mode** and compare its heading with your phone's own compass app set to true north.

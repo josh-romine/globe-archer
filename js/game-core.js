@@ -1,7 +1,7 @@
 // Rules of the arrow game. Pure logic: no DOM, no storage, no clock.
 import { destination, distance } from './geo.js';
 
-export const ROUNDS = 5;
+export const ROUNDS = 4;
 export const COUNTRY_BONUS = 1000;
 export const PERFECT = 5000 + COUNTRY_BONUS;
 const CLOSE_ENOUGH_KM = 25;
@@ -11,7 +11,7 @@ export const LEVELS = {
   major: { name: 'Major cities', hint: 'Big names that are not capitals' },
   obscure: { name: 'Obscure places', hint: 'Towns you may never have heard of' },
 };
-const DAILY_MIX = ['capitals', 'major', 'capitals', 'major', 'obscure'];
+const DAILY_MIX = ['capitals', 'major', 'capitals', 'obscure']; // one for each round
 
 /** Small seeded random generator (mulberry32), so a date always gives the same game. */
 export function seededRandom(text) {
@@ -65,7 +65,7 @@ export const levelTargets = (pools, level, random, start) => pickTargets(pools, 
 /** The first practice shot is an easy one for most players: Mexico City, unless they live there. */
 export const firstPracticeTarget = (pools, start) =>
   pools.capitals.get('MX').find((c) => distance(start, c) >= 300) ?? pools.capitals.get('CA')[0];
-/** The daily five never depend on where the player is. */
+/** The daily cities never depend on where the player is. */
 export const dailyTargets = (pools, date) => pickTargets(pools, DAILY_MIX, seededRandom(`globe-archer ${date}`));
 
 /** 2026-12-30 on the player's own calendar, so "today" is the same puzzle for everyone. */

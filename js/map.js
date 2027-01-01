@@ -154,27 +154,34 @@ export async function createMap(container, { land, seas, lakes, cities }) {
     async fly({ start, heading, km }) {
       const id = ++flightId;
       clear(GAME); showCities(false); map.resize();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
       const el = document.createElement('div');
       el.className = 'flying-arrow';
       el.innerHTML = `<svg viewBox="-17 -17 34 34"><path d="M0 -14L-6 2L0 -1L6 2Z" fill="${RED}" stroke="#f5ead0"/><path d="M0 -1V14M0 14L-4 17M0 14L4 17" stroke="${INK}" stroke-width="2"/></svg>`;
       const arrow = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([start.lon, start.lat]).addTo(map);
       const ms = 1400 + 2200 * (km / (CIRCUMFERENCE / 2));
+      // Following the arrow spins the whole globe, which can make people who ask for less motion
+      // feel sick. For them the globe holds still and only the arrow moves.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) frame(destination(start, heading, km / 2), km);
       const landed = await new Promise((resolve) => {
-        let began = null, trailAt = 0;
+        let before = null, elapsed = 0, trailAt = 0, done = false;
+        const finish = (ok) => { done = true; resolve(ok); };
         const step = (now) => {
-          if (id !== flightId) return resolve(false);
-          began ??= now;
-          const t = Math.min(1, (now - began) / ms), eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+          if (done) return;
+          if (id !== flightId) return finish(false);
+          // Count at most a tenth of a second per frame, so a stutter cannot swallow the flight.
+          elapsed += Math.min(100, now - (before ?? now));
+          before = now;
+          const t = Math.min(1, elapsed / ms), eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
           const d = km * eased, at = destination(start, heading, d);
           arrow.setLngLat([at.lon, at.lat]).setRotation(bearing(at, destination(start, heading, d + 5)));
-          frame(at, CIRCUMFERENCE / 2);
+          if (!still) frame(at, CIRCUMFERENCE / 2);
           if (now - trailAt > 90 && d > 1) { trailAt = now; map.getSource('flight').setData(path(start, heading, 0, d)); }
-          t < 1 ? requestAnimationFrame(step) : resolve(true);
+          t < 1 ? requestAnimationFrame(step) : finish(true);
         };
         requestAnimationFrame(step);
         // Timers still run when the page cannot paint, so a round can never get stuck here.
-        setTimeout(() => resolve(id === flightId), ms + 2500);
+        setTimeout(() => done || finish(id === flightId), ms * 1.5 + 1500);
       });
       arrow.remove();
       return landed;

@@ -39,14 +39,15 @@ test('two phones get the same daily cities, and they change by date', () => {
   for (let i = 1; i <= 28; i++) {
     const d = `2027-02-${String(i).padStart(2, '0')}`;
     assert.deepEqual(names(pools, d), names(other, d));
+    assert.equal(names(pools, d).length, 4);
     seen.add(names(pools, d).join());
   }
   assert.equal(seen.size, 28);
 });
-test('a game has five targets in five countries, not on your doorstep', () => {
+test('a game has four targets in four countries, not on your doorstep', () => {
   for (const level of Object.keys(LEVELS)) for (let i = 0; i < 40; i++) {
     const t = levelTargets(pools, level, seededRandom(level + i), DENVER);
-    assert.equal(t.length, 5); assert.equal(new Set(t.map((c) => c.cc)).size, 5);
+    assert.equal(t.length, 4); assert.equal(new Set(t.map((c) => c.cc)).size, 4);
     assert.ok(t.every((c) => distance(DENVER, c) >= 300));
   }
 });
